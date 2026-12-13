@@ -40,6 +40,12 @@ export const accounts: Account[] = [
     name: "jaj",
     role: "participant",
     graphic: "jaj"
+  },
+  {
+    id: "thomas-s",
+    name: "Thomas Sandsør",
+    role: "organizer",
+    graphic: "thoms.s"
   }
 ];
 
