@@ -40,7 +40,7 @@ Reuse running processes. Otherwise start these in separate terminals, in order.
 4. **Play at [localhost:5173](http://localhost:5173/).** Use the local player
    account and WASD. Check the sprite, foreground, walkable paths and blocked
    edges. Refresh after republish if the client still shows the previous map.
-   Development starts in Pallet Town at pixel (176, 144) with fixed 2x zoom.
+   Development starts at Pallet Town's `start` point with fixed 2x zoom.
 
 For a one-off run use `npm run validate` (dry run) or `npm run export` (sync).
 `npm test` exercises conversion and watcher recovery with disposable copies.
@@ -85,6 +85,7 @@ and play-test both sides of a boundary.
 
 `Water Collision` uses the same overlay tile and ground-height setting for
 the 12 ocean tiles in southern Pallet Town.
+`Forest Collision` blocks the wooded strips to the west and east of town.
 
 ## Add a map
 

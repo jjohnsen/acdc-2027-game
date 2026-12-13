@@ -76,7 +76,7 @@ export const player: RpgPlayerHooks = {
 
         player.setGraphic('hero')
         player.setHitbox(12, 12)
-        player.changeMap('pallet-town', { x: 176, y: 144 })
+        player.changeMap('pallet-town', 'start')
 
 
         // player.changeMap('simplemap', {
