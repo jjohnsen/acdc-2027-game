@@ -6,6 +6,7 @@ import OrganizerHud from './components/organizer-hud.ce'
 import MapScene from './components/map-scene.ce'
 import PlayerLabel from './components/player-label.ce'
 import './components/organizer-hud.css'
+import './components/field-dialog.css'
 
 export default defineModule<RpgClient>({
     sceneMap: { component: MapScene },

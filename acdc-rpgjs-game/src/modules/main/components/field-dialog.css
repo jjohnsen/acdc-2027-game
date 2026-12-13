@@ -1,0 +1,65 @@
+.rpg-ui-dialog-layer:has(.rpg-ui-dialog-container[data-position="bottom"]) {
+    background: transparent;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"] .rpg-ui-dialog {
+    --field-ink: #26363e;
+    --field-edge: #526e78;
+    --field-highlight: #bdced5;
+    --rpg-ui-accent: var(--field-ink);
+    background: #f7fbfa;
+    border: 4px solid var(--field-edge);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 3px var(--field-highlight), 0 0 0 2px var(--field-ink);
+    width: min(640px, 100%);
+    height: min(140px, 100%);
+    padding: 14px 46px 8px 18px;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"][data-full-width="true"] .rpg-ui-dialog {
+    --field-ink: #48312c;
+    --field-edge: #94644b;
+    --field-highlight: #d3a56e;
+    background: #fff3d4;
+    border-radius: 2px;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"] .rpg-ui-dialog-content {
+    color: var(--field-ink);
+    font: 600 16px/1.5 ui-monospace, 'Courier New', monospace;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    text-shadow: 1px 1px 0 var(--field-highlight);
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"] .rpg-ui-dialog-continue {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"] .rpg-ui-close-button {
+    background: var(--field-highlight);
+    border: 2px solid var(--field-edge);
+    border-radius: 4px;
+    box-shadow: none;
+    color: var(--field-ink);
+    font: 700 22px/1 ui-monospace, 'Courier New', monospace;
+    padding: 0;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"] .rpg-ui-close-button:hover {
+    background: var(--field-ink);
+    color: #fff;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"] .rpg-ui-close-button:focus-visible {
+    outline: 2px solid var(--field-ink);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rpg-ui-dialog-layer .rpg-ui-dialog-continue > span {
+        animation: none;
+    }
+}

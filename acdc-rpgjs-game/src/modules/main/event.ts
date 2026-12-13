@@ -1,4 +1,9 @@
-import { type EventDefinition } from '@rpgjs/server'
+import { type EventDefinition, type RpgPlayer } from '@rpgjs/server'
+
+async function showFieldText(player: RpgPlayer, text: string, fullWidth = false) {
+    player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+    await player.showText(text, { fullWidth })
+}
 
 export function Npc(graphic = 'female', text = 'Hello World !'): EventDefinition {
     return {
@@ -6,7 +11,7 @@ export function Npc(graphic = 'female', text = 'Hello World !'): EventDefinition
             this.setGraphic(graphic)
         },
         async onAction(player) {
-            await player.showText(text)
+            await showFieldText(player, text)
         }
     }
 }
@@ -23,7 +28,7 @@ export function Sign(name: string, text: string) {
     const event: EventDefinition = {
         name,
         async onAction(player) {
-            await player.showText(text)
+            await showFieldText(player, text, true)
         }
     }
 
