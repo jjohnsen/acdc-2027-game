@@ -1,7 +1,7 @@
 import { defineModule } from "@rpgjs/common";
 import { RpgServer } from "@rpgjs/server";
 import { player } from './player'
-import { Npc } from "./event";
+import { Npc, Sign, TiledNpc } from "./event";
 import { getAccount } from "./accounts";
 import { registerSessionServer } from './sessions';
 
@@ -47,7 +47,19 @@ export default defineModule<RpgServer>({
   },
   player,
   maps: [
-    { id: 'pallet-town' },
+    {
+      id: 'pallet-town',
+      events: [
+        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', 'New in town? Read the signs to find your way around.'),
+        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'I come down here to watch the waves. The road north is much busier.'),
+        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Hello there! Route 1 starts just north of town. Be careful in the tall grass.'),
+        Sign('OaksLabSign', "Professor Oak's Pokemon Research Lab"),
+        Sign('PlayersHouseSign', 'Your house'),
+        Sign('RivalsHouseSign', "Your rival's house"),
+        Sign('TownSign', 'Welcome to Pallet Town!'),
+        Sign('TrainerTips', 'Trainer Tips: Visit Professor Oak before heading north to Route 1.')
+      ]
+    },
     {
       id: 'simplemap',
       events: [{
