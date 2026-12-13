@@ -15,4 +15,8 @@ In Coder, run these commands in the workspace terminal, not on your local comput
 
 Edit the `.tmj` maps, `.tsj` tilesets, and source images in `acdc-map-studio`. Commit map source changes together with the corresponding runtime exports in `acdc-rpgjs-game/src/tiled`.
 
-The optional [FireRed reference checkout](https://github.com/pret/pokefirered) is not included and is not needed for the game or map exporter.
+The optional [FireRed reference checkout](https://github.com/pret/pokefirered) can live in `acdc-map-studio/reference/`, which Git ignores.
+
+## Resources
+
+[Play Pokémon FireRed in your browser](https://pokepathtd.app/pokemon-firered-version)
