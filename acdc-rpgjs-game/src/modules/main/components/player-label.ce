@@ -1,0 +1,29 @@
+<Text text={value} color={color} size={size} style={outline} eventMode="none" />
+
+<script>
+    import { computed, mount } from 'canvasengine'
+    import { RenderLayer } from 'pixi.js'
+
+    const { value, style } = defineProps()
+    const color = computed(() => style().fill)
+    const size = computed(() => style().fontSize)
+    const outline = { stroke: { color: '#24302e', width: 1.5 } }
+
+    mount((element) => {
+        const viewport = element.props.context.viewport
+        const text = element.componentInstance
+        if (!viewport || !text) return
+
+        let layer = viewport.getChildByLabel('player-nameplates')
+        if (!layer) {
+            layer = new RenderLayer()
+            layer.label = 'player-nameplates'
+            layer.zIndex = 1000
+            layer.eventMode = 'none'
+            viewport.addChild(layer)
+        }
+        // Keep the sprite's position and animation while drawing its text above the map.
+        layer.attach(text)
+        return () => layer.detach(text)
+    })
+</script>

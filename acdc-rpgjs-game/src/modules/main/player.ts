@@ -101,17 +101,17 @@ export const player: RpgPlayerHooks = {
         configureSessionManagement(player, map)
 
         player.setComponentsTop([
-            Components.text('{name}', {
+            { ...Components.text('{name}', {
                 fill: '#ffffff',
                 fontSize: 12
-            }),
-            Components.text(
+            }), id: 'acdc:player-label' },
+            { ...Components.text(
                 player.teamId() ? '{teamName}' : '{role}',
                 {
                     fill: player.teamColor() || '#aaddff',
                     fontSize: 10
                 }
-            )
+            ), id: 'acdc:player-label' }
         ])
     },
 
