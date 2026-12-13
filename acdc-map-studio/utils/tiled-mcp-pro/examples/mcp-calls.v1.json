@@ -1,0 +1,1068 @@
+{
+  "format": "tiled-mcp-call-examples",
+  "formatVersion": 1,
+  "examples": [
+    {
+      "name": "tiled_get_capabilities",
+      "profile": "core",
+      "arguments": {},
+      "purpose": "Discover the server, profile, CLI, and registered tool capabilities this connection actually provides."
+    },
+    {
+      "name": "tiled_list_files",
+      "profile": "core",
+      "arguments": {
+        "limit": 100
+      },
+      "purpose": "Bounded listing of the Tiled assets available under the project root."
+    },
+    {
+      "name": "tiled_list_world_maps",
+      "profile": "core",
+      "arguments": {
+        "worldPath": "overworld.world"
+      },
+      "purpose": "Read-only listing of a JSON world's explicit map members: world coordinates, declared sizes, per-member existence, and revision pins; pattern members are only counted, never filesystem-matched."
+    },
+    {
+      "name": "tiled_list_property_types",
+      "profile": "core",
+      "purpose": "Read the project's class and enum definitions — the authoritative type annotations for complex properties.",
+      "arguments": {
+        "projectFilePath": "example.tiled-project"
+      }
+    },
+    {
+      "name": "tiled_preview_world_edits",
+      "profile": "core",
+      "arguments": {
+        "worldPath": "overworld.world",
+        "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "operations": [
+          {
+            "type": "moveMap",
+            "index": 0,
+            "x": -32,
+            "y": 16
+          }
+        ]
+      },
+      "purpose": "Preview world member edits: members are addressed by current array index and pinned by the world revision; add requires an existing .tmj map, and referenced map files are never modified."
+    },
+    {
+      "name": "tiled_list_checkpoints",
+      "profile": "core",
+      "arguments": {
+        "status": "committed",
+        "limit": 25,
+        "scanLimit": 100
+      },
+      "purpose": "Bounded listing of committed recovery checkpoints, with corrupted entries reported separately."
+    },
+    {
+      "name": "tiled_create_checkpoint",
+      "profile": "core",
+      "purpose": "Take an explicit byte-exact save point of two files before risky work.",
+      "arguments": {
+        "paths": [
+          "maps/example.tmj",
+          "tiles/example.tsj"
+        ],
+        "label": "before terrain rework"
+      }
+    },
+    {
+      "name": "tiled_preview_prepared_checkpoint",
+      "profile": "core",
+      "arguments": {
+        "checkpointId": "00000000-0000-4000-8000-000000000000",
+        "resolution": "discard"
+      },
+      "purpose": "Preview adjudicating a prepared checkpoint; resolution selects discard / commit / abandon — here proving the target still equals its pre-write state and proposing manifest removal."
+    },
+    {
+      "name": "tiled_preview_checkpoint_prune_batch",
+      "profile": "core",
+      "arguments": {
+        "checkpointIds": [
+          "AAAAAAAA-1111-4111-8111-111111111111",
+          "bbbbbbbb-0000-4000-8000-000000000000"
+        ]
+      },
+      "purpose": "Preview explicitly pruning two committed checkpoints as a batch; the server lowercase-normalizes and rejects duplicates, then pins and executes in canonical UUID order — it never auto-selects a retention victim."
+    },
+    {
+      "name": "tiled_preview_checkpoint_restore",
+      "profile": "core",
+      "arguments": {
+        "checkpointId": "00000000-0000-4000-8000-000000000000",
+        "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "purpose": "Preview a single-document restore using the fixed-format placeholder ID and the current target revision, without writing immediately."
+    },
+    {
+      "name": "tiled_get_map_summary",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj"
+      },
+      "purpose": "Read the map summary, map revision, complete dependency revisions, and the opaque asset IDs for the current paths."
+    },
+    {
+      "name": "tiled_get_tileset",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "startTileId": 0,
+        "limit": 32
+      },
+      "purpose": "Read external atlas tileset details, paged, by the asset ID the map response returned."
+    },
+    {
+      "name": "tiled_find_tiles",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "query": {
+          "mode": "all",
+          "clauses": [
+            {
+              "kind": "class",
+              "equals": "Ground"
+            }
+          ]
+        },
+        "startTileId": 0,
+        "limit": 32,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedTilesetRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "purpose": "Search tiles by explicit class semantics after pinning the map and tileset revisions."
+    },
+    {
+      "name": "tiled_get_region",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "x": 0,
+        "y": 0,
+        "width": 8,
+        "height": 8,
+        "format": "gids"
+      },
+      "purpose": "Read a bounded tile-layer rectangle as per-row RLE-encoded raw-GID strings plus a firstgid legend."
+    },
+    {
+      "name": "tiled_render_tileset_sheet",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "page": 0,
+        "pageSize": 64,
+        "columns": 8,
+        "scale": 2
+      },
+      "purpose": "Render a bounded atlas page with every tile labeled by its local tile ID."
+    },
+    {
+      "name": "tiled_render_tiles",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "localIds": [
+          17,
+          3,
+          42
+        ],
+        "columns": 3,
+        "scale": 4,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedTilesetRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "purpose": "Magnify and label an explicit, sparse set of local tile IDs in input order."
+    },
+    {
+      "name": "tiled_render_preview",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "layerIds": [
+          1
+        ],
+        "scale": 2,
+        "overlays": {
+          "grid": true,
+          "coordinates": true,
+          "highlights": [
+            {
+              "x": 2,
+              "y": 2,
+              "width": 3,
+              "height": 2
+            },
+            {
+              "x": 4,
+              "y": 3,
+              "width": 3,
+              "height": 3
+            }
+          ]
+        }
+      },
+      "purpose": "Generate a bounded map preview with grid, absolute coordinates, and a tile-union rectangle highlight using the built-in renderer."
+    },
+    {
+      "name": "tiled_render_diff",
+      "profile": "core",
+      "purpose": "Visually compare the same region of two maps; differing pixels paint red over a faded base render.",
+      "arguments": {
+        "mapPathA": "maps/example.tmj",
+        "mapPathB": "maps/example.tmj",
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "layerIdsA": [
+          1
+        ],
+        "layerIdsB": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "tiled_list_objects",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 2,
+        "limit": 100
+      },
+      "purpose": "Bounded listing of the objects on a given object layer."
+    },
+    {
+      "name": "tiled_get_object",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "objectId": 7
+      },
+      "purpose": "Read the complete bounded semantic projection and current revisions before replacing or deleting a path object, or overwriting text content."
+    },
+    {
+      "name": "tiled_validate",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj"
+      },
+      "purpose": "Run structural and current-MVP-profile validation, read-only."
+    },
+    {
+      "name": "tiled_analyze_usage",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "topTileLimit": 32,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "purpose": "Analyze tile usage, density, and unused local IDs on a single map/dependency snapshot."
+    },
+    {
+      "name": "tiled_check_connectivity",
+      "profile": "core",
+      "purpose": "Check whether two cells share a connected component when empty cells are walkable.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "passable": {
+          "mode": "empty-cells"
+        },
+        "from": {
+          "x": 0,
+          "y": 0
+        },
+        "to": {
+          "x": 5,
+          "y": 3
+        }
+      }
+    },
+    {
+      "name": "tiled_convert_coordinates",
+      "profile": "core",
+      "purpose": "Resolve a rendered screen position to the tile cell under it, and the same cell back to its screen origin.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "conversions": [
+          {
+            "from": "screen",
+            "to": "tile",
+            "x": 352,
+            "y": 16
+          },
+          {
+            "from": "tile",
+            "to": "screen",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "from": "tile",
+            "to": "pixel",
+            "x": 5,
+            "y": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiled_create_map",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/new-map.tmj",
+        "width": 32,
+        "height": 24,
+        "tileWidth": 16,
+        "tileHeight": 16,
+        "backgroundColor": "#202830"
+      },
+      "purpose": "Directly create a new finite orthogonal TMJ with no-replace semantics."
+    },
+    {
+      "name": "tiled_create_tileset",
+      "profile": "core",
+      "arguments": {
+        "tilesetPath": "tiles/props.tsj",
+        "imagePath": "images/props-atlas.png",
+        "tileWidth": 16,
+        "tileHeight": 16,
+        "margin": 1,
+        "spacing": 2,
+        "name": "props"
+      },
+      "purpose": "Preview creating a new external TSJ from an in-project atlas image; expectedRevision is the SHA-256 of the approved content, and apply never overwrites an existing file."
+    },
+    {
+      "name": "tiled_delete_file",
+      "profile": "core",
+      "arguments": {
+        "path": "tiles/unused.tsj"
+      },
+      "purpose": "Preview deleting an unreferenced project document; the bounded reference scan fails closed, apply commits a checkpoint of the current bytes before deleting, and restore recreates the file."
+    },
+    {
+      "name": "tiled_add_tileset_to_map",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetPath": "tiles/example.tsj",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "expectedTilesetRevision": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "purpose": "Preview adding a new external tileset binding after pinning the existing dependencies and the candidate TSJ."
+    },
+    {
+      "name": "tiled_replace_tileset_in_map",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "tilesetPath": "tiles/final.tsj",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "expectedTilesetRevision": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "purpose": "Point an already-bound tileset at another TSJ in place: firstgid stays put and every GID in the map is preserved verbatim — for swapping placeholder art for final art."
+    },
+    {
+      "name": "tiled_preview_merge_map",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "sourceMapPath": "maps/room.tmj",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "offsetX": 8,
+        "offsetY": 4
+      },
+      "purpose": "Paste another map's tile layers into the current map by name: GIDs translate through each side's firstgid table rather than being copied verbatim, and the source's empty cells are skipped."
+    },
+    {
+      "name": "tiled_update_tile",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedTilesetRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "updates": [
+          {
+            "tileId": 2,
+            "patch": {
+              "probability": 0.25,
+              "className": "Grass",
+              "animation": [
+                {
+                  "tileId": 2,
+                  "durationMs": 200
+                },
+                {
+                  "tileId": 3,
+                  "durationMs": 200
+                }
+              ],
+              "collision": {
+                "shapes": [
+                  {
+                    "shape": "rectangle",
+                    "x": 1,
+                    "y": 1,
+                    "width": 14,
+                    "height": 14,
+                    "className": "solid"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "purpose": "Preview a single tile's probability/class/animation metadata update after pinning the map and TSJ revisions."
+    },
+    {
+      "name": "tiled_update_tileset",
+      "profile": "core",
+      "purpose": "Give the tileset a class and a draw offset, and drop the fill mode back to Tiled's default by removing the member.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedTilesetRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "patch": {
+          "className": "Terrain",
+          "objectAlignment": "bottomleft",
+          "tileOffset": {
+            "x": 0,
+            "y": -8
+          },
+          "fillMode": null
+        }
+      }
+    },
+    {
+      "name": "tiled_update_wangsets",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedTilesetRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "operations": [
+          {
+            "type": "addWangSet",
+            "name": "Terrain",
+            "wangSetType": "corner",
+            "colors": [
+              {
+                "name": "Grass",
+                "color": "#00aa00"
+              },
+              {
+                "name": "Sand",
+                "color": "#eedd88",
+                "probability": 0.5
+              }
+            ]
+          },
+          {
+            "type": "setWangTiles",
+            "wangSetIndex": 0,
+            "assignments": [
+              {
+                "tileId": 0,
+                "wangId": [
+                  0,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1,
+                  0,
+                  2
+                ]
+              },
+              {
+                "tileId": 1,
+                "wangId": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "purpose": "Create a corner Wang set with two colors and assign wangtiles in one previewed change set (an all-zero wangId removes an assignment)."
+    },
+    {
+      "name": "tiled_create_layer",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "type": "tilelayer",
+        "name": "Generated",
+        "index": 1,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "purpose": "Preview creating an empty tile layer on a fixed map/dependency snapshot."
+    },
+    {
+      "name": "tiled_preview_edits",
+      "profile": "core",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "operations": [
+          {
+            "type": "updateMap",
+            "patch": {
+              "backgroundColor": "#334455"
+            }
+          },
+          {
+            "type": "updateObject",
+            "objectId": 7,
+            "patch": {
+              "name": "Adjusted patrol area",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 40.5,
+                  "y": -4
+                },
+                {
+                  "x": 20,
+                  "y": 28
+                }
+              ],
+              "properties": {
+                "set": [
+                  {
+                    "name": "patrolSpeed",
+                    "type": "float",
+                    "value": 1.25
+                  }
+                ],
+                "remove": [
+                  "legacyFlag"
+                ]
+              }
+            }
+          },
+          {
+            "type": "createObject",
+            "layerId": 2,
+            "object": {
+              "shape": "polygon",
+              "x": 96,
+              "y": 64,
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 32,
+                  "y": 0
+                },
+                {
+                  "x": 16,
+                  "y": 24
+                }
+              ],
+              "name": "Patrol area"
+            }
+          },
+          {
+            "type": "createObject",
+            "layerId": 2,
+            "object": {
+              "shape": "polyline",
+              "x": 48,
+              "y": 80,
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 24,
+                  "y": -8
+                },
+                {
+                  "x": 48,
+                  "y": 16
+                }
+              ],
+              "name": "Guard route"
+            }
+          },
+          {
+            "type": "createObject",
+            "layerId": 2,
+            "object": {
+              "shape": "text",
+              "x": 96,
+              "y": 48,
+              "width": 192,
+              "height": 48,
+              "text": "Gate opens\\nafter all switches",
+              "fontFamily": "sans-serif",
+              "pixelSize": 18,
+              "color": "#ffd166",
+              "bold": true,
+              "wrap": true,
+              "horizontalAlignment": "center",
+              "name": "Gate hint"
+            }
+          }
+        ]
+      },
+      "purpose": "Preview, in one change set awaiting approval, strict map root-property edits, a full points replacement on an existing path, and object-local polygon/polyline plus bounded flat-wire text creation."
+    },
+    {
+      "name": "tiled_preview_shape",
+      "profile": "core",
+      "purpose": "Draw a filled 3x2 rectangle of one tile as an ordinary setTiles change set.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "draw": {
+          "shape": "rectangle",
+          "x": 1,
+          "y": 1,
+          "width": 3,
+          "height": 2,
+          "fill": true
+        },
+        "tile": {
+          "tileset": {
+            "kind": "external",
+            "assetId": "asset_0123456789abcdef01234567"
+          },
+          "localId": 2
+        },
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "name": "tiled_preview_generate",
+      "profile": "core",
+      "purpose": "Generate a seeded noise field over a region and map value intervals to tiles as an ordinary setTiles change set.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "seed": 42,
+        "generator": {
+          "algorithm": "noise",
+          "scale": 4
+        },
+        "mapping": [
+          {
+            "min": 0,
+            "max": 0.5,
+            "tile": {
+              "tileset": {
+                "kind": "external",
+                "assetId": "asset_0123456789abcdef01234567"
+              },
+              "localId": 0
+            }
+          },
+          {
+            "min": 0.5,
+            "max": 1,
+            "tile": {
+              "tileset": {
+                "kind": "external",
+                "assetId": "asset_0123456789abcdef01234567"
+              },
+              "localId": 1
+            }
+          }
+        ],
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "name": "tiled_preview_scatter",
+      "profile": "core",
+      "purpose": "Scatter weighted decoration tiles over a region with a deterministic per-cell density roll, skipping occupied cells.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "seed": 42,
+        "density": 0.15,
+        "choices": [
+          {
+            "tile": {
+              "tileset": {
+                "kind": "external",
+                "assetId": "asset_0123456789abcdef01234567"
+              },
+              "localId": 2
+            },
+            "weight": 3
+          },
+          {
+            "tile": {
+              "tileset": {
+                "kind": "external",
+                "assetId": "asset_0123456789abcdef01234567"
+              },
+              "localId": 3
+            },
+            "weight": 1
+          }
+        ],
+        "skipOccupied": true,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "name": "tiled_preview_import_image",
+      "profile": "core",
+      "purpose": "Quantize a reference image onto the cell grid through a color-to-tile palette, as an ordinary setTiles change set.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "imagePath": "reference/sketch.png",
+        "region": {
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        "palette": [
+          {
+            "color": "#00ff00",
+            "tile": {
+              "name": "grass"
+            }
+          },
+          {
+            "color": "#0000ff",
+            "tile": {
+              "tileset": {
+                "kind": "external",
+                "assetId": "asset_0123456789abcdef01234567"
+              },
+              "localId": 1
+            }
+          },
+          {
+            "color": "#ffffff",
+            "tile": null
+          }
+        ],
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "name": "tiled_preview_prefab",
+      "profile": "core",
+      "purpose": "Stamp a source-map region — tiles plus the objects anchored inside it — onto a target position as ordinary setTiles and createObject operations.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "sourceMapPath": "maps/prefabs.tmj",
+        "source": {
+          "layerId": 1,
+          "x": 0,
+          "y": 0,
+          "width": 4,
+          "height": 3
+        },
+        "target": {
+          "layerId": 1,
+          "x": 10,
+          "y": 6
+        },
+        "objects": {
+          "sourceLayerId": 2,
+          "targetLayerId": 2
+        },
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "expectedSourceRevision": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "name": "tiled_preview_template",
+      "profile": "core",
+      "purpose": "Place one minimal template instance ({id, template, x, y}) with the template revision pinned.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 2,
+        "templatePath": "templates/enemy.tj",
+        "x": 48,
+        "y": 32,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {}
+      }
+    },
+    {
+      "name": "tiled_preview_write_xml",
+      "profile": "core",
+      "arguments": {
+        "sourcePath": "maps/example.tmj",
+        "targetPath": "maps/example.tmx",
+        "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "purpose": "Preview natively serializing a restricted-profile .tmj into a byte-level-consistent .tmx; the writer is selected by the source extension (.tmj/.tsj/.tj)."
+    },
+    {
+      "name": "tiled_select",
+      "profile": "core",
+      "purpose": "Count and bound every cell holding the given tiles, as stateless selection data for later edits.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "match": {
+          "kind": "tiles",
+          "tiles": [
+            {
+              "tileset": {
+                "kind": "external",
+                "assetId": "asset_0123456789abcdef01234567"
+              },
+              "localId": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "tiled_list_tile_names",
+      "profile": "core",
+      "purpose": "Read the semantic tile-name registry with each tileset revision pinned.",
+      "arguments": {}
+    },
+    {
+      "name": "tiled_preview_tile_names",
+      "profile": "core",
+      "purpose": "Register semantic tile names in the server-owned registry as an approvable tileNameEdit change set.",
+      "arguments": {
+        "operations": [
+          {
+            "type": "upsertName",
+            "name": "grass",
+            "tileset": "tiles/terrain.tsj",
+            "localId": 0
+          },
+          {
+            "type": "upsertName",
+            "name": "water",
+            "tileset": "tiles/terrain.tsj",
+            "localId": 1
+          }
+        ],
+        "expectedRegistryRevision": null
+      }
+    },
+    {
+      "name": "tiled_preview_validation_fixes",
+      "profile": "core",
+      "purpose": "Erase every tile cell whose GID resolves to no bound tileset, as an approvable setTiles change set.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "name": "tiled_preview_property_types",
+      "profile": "core",
+      "purpose": "Define one class with two members and one string enum in the project file as a previewed change set.",
+      "arguments": {
+        "projectFilePath": "example.tiled-project",
+        "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "operations": [
+          {
+            "type": "upsertClass",
+            "name": "LootTable",
+            "members": [
+              {
+                "name": "gold",
+                "type": "int",
+                "value": 10
+              },
+              {
+                "name": "rare",
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          {
+            "type": "upsertEnum",
+            "name": "Biome",
+            "storageType": "string",
+            "values": [
+              "forest",
+              "desert"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiled_preview_transaction",
+      "profile": "core",
+      "arguments": {
+        "changeSetIds": [
+          "changeset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "changeset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      },
+      "purpose": "Combine 2..16 previewed, un-applied change sets with pairwise-distinct target paths into one atomic transaction change set; members are locked against individual apply, and the transaction applies through a crash-recoverable redo journal — all files land or none do."
+    },
+    {
+      "name": "tiled_apply_change_set",
+      "profile": "core",
+      "arguments": {
+        "changeSetId": "changeset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "purpose": "After human approval, commit the change with the changeSetId and expectedRevision the preview returned."
+    },
+    {
+      "name": "tiled_render_map",
+      "profile": "with-tmxrasterizer",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "size": 1024,
+        "ignoreVisibility": false
+      },
+      "purpose": "Generate the optional high-fidelity whole-map PNG, available only after TmxRasterizer is probed and registered."
+    },
+    {
+      "name": "tiled_preview_export",
+      "profile": "with-tmxrasterizer",
+      "purpose": "Convert a project map to minimized JSON through Tiled's own CLI exporter, with property types resolved, and stage the approved bytes as a new-file change set.",
+      "arguments": {
+        "sourcePath": "maps/example.tmj",
+        "targetPath": "exports/example.json",
+        "expectedSourceRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "minimize": true,
+        "resolveTypesAndProperties": true
+      }
+    },
+    {
+      "name": "tiled_preview_terrain",
+      "profile": "core",
+      "purpose": "Paint two Wang terrain corners through Tiled's own matcher and stage the resulting exact cell writes as a mapEdit change set.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "layerId": 1,
+        "tilesetAssetId": "asset_0123456789abcdef01234567",
+        "wangSetIndex": 0,
+        "corners": [
+          {
+            "x": 1,
+            "y": 1,
+            "colorIndex": 1
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "colorIndex": 1
+          }
+        ],
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "name": "tiled_preview_automap",
+      "profile": "core",
+      "purpose": "Run the project's AutoMapping rules over the whole map with the native deterministic rule engine and stage the changed cells as a mapEdit change set.",
+      "arguments": {
+        "mapPath": "maps/example.tmj",
+        "rulesPath": "maps/rules.txt",
+        "seed": 7,
+        "expectedMapRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expectedDependencyRevisions": {
+          "asset_0123456789abcdef01234567": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    }
+  ]
+}

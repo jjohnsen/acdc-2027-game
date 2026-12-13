@@ -1,0 +1,129 @@
+import {
+    RpgPlayer,
+    type RpgWritableSignal,
+    type RpgPlayerHooks,
+    Components
+} from '@rpgjs/server'
+
+import { getAccount, type Role } from './accounts'
+import { getTeam } from './teams'
+import { configureSessionManagement } from './sessions'
+
+// Extend RPGJS with custom player properties.
+// https://v5.rpgjs.dev/hooks/server-player-hooks
+declare module '@rpgjs/server' {
+    interface RpgPlayer {
+        role: RpgWritableSignal<Role | ''>
+        teamId: RpgWritableSignal<string>
+        teamName: RpgWritableSignal<string>
+        teamColor: RpgWritableSignal<string>
+    }
+}
+
+export const player: RpgPlayerHooks = {
+
+    // Synchronize properties with clients without saving
+    // account and team information in the player savegame.
+    // https://v5.rpgjs.dev/hooks/server-player-hooks
+    props: {
+        role: {
+            $default: '',
+            $syncWithClient: true,
+            $permanent: false
+        },
+        teamId: {
+            $default: '',
+            $syncWithClient: true,
+            $permanent: false
+        },
+        teamName: {
+            $default: '',
+            $syncWithClient: true,
+            $permanent: false
+        },
+        teamColor: {
+            $default: '',
+            $syncWithClient: true,
+            $permanent: false
+        }
+    },
+
+    // Initialize account properties after authentication.
+    // Called for each room connection, including map transfers.
+    // https://v5.rpgjs.dev/advanced/auth
+    onAuthSuccess(player, auth) {
+        const account = getAccount(player.id)
+
+        if (!account) {
+            throw new Error('Unknown account')
+        }
+
+        const team = getTeam(account.teamId)
+
+        player.name = account.name
+        player.role.set(account.role)
+        player.teamId.set(team?.id ?? '')
+        player.teamName.set(team?.name ?? '')
+        player.teamColor.set(team?.color ?? '')
+
+        console.log(`[AUTH SUCCESS] Player: ${player.id}`)
+    },
+
+    // Initialize the player and enter the starting map.
+    // https://v5.rpgjs.dev/hooks/server-player-hooks
+    onConnected(player) {
+        console.log(`[CONNECTED] Player: ${player.id}`)
+
+        player.setGraphic('hero')
+        player.setHitbox(12, 12)
+        player.changeMap('pallet-town', { x: 176, y: 144 })
+
+
+        // player.changeMap('simplemap', {
+        //     x: 300,
+        //     y: 300
+        // })
+    },
+
+    // onAccepted(player, { connection }) {
+    //     connection.setState({ ...connection.state, connectedAt: Date.now(), lastInputAt: null })
+    // },
+
+    onDisconnected(player) {
+        console.log(`[DISCONNECTED] Player: ${player.id}`)
+    },
+
+    // Configure components displayed above the player.
+    // https://v5.rpgjs.dev/api/player/components
+    onJoinMap(player, map) {
+        console.log(`[JOIN MAP] Player: ${player.id} Map: ${map.id}`)
+
+        configureSessionManagement(player, map)
+
+        player.setComponentsTop([
+            Components.text('{name}', {
+                fill: '#ffffff',
+                fontSize: 12
+            }),
+            Components.text(
+                player.teamId() ? '{teamName}' : '{role}',
+                {
+                    fill: player.teamColor() || '#aaddff',
+                    fontSize: 10
+                }
+            )
+        ])
+    },
+
+    onLeaveMap(player, map) {
+        console.log(`[LEAVE MAP] Player: ${player.id} Map: ${map.id}`)
+    },
+
+    // Handle player input on the server.
+    // https://v5.rpgjs.dev/hooks/server-player-hooks
+    onInput(player, { action }) {
+        if (action === 'escape') {
+            player.callMainMenu()
+        }
+    }
+}

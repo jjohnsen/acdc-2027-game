@@ -1,0 +1,10 @@
+{
+  "name": "acdc-map-studio",
+  "private": true,
+  "scripts": {
+    "validate": "node scripts/maps.mjs --check",
+    "export": "node scripts/maps.mjs",
+    "watch": "node scripts/maps.mjs --watch",
+    "test": "node --test scripts/maps.test.mjs"
+  }
+}

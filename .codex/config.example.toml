@@ -1,0 +1,9 @@
+[mcp_servers.tiled]
+command = "node"
+args = [
+  "/absolute/path/to/acdc-2027-game/acdc-map-studio/utils/tiled-mcp-pro/dist/index.js",
+  "--project-dir",
+  "/absolute/path/to/acdc-2027-game/acdc-map-studio"
+]
+startup_timeout_sec = 30
+tool_timeout_sec = 60

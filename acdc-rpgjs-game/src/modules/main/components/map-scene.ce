@@ -1,0 +1,10 @@
+<SceneMap />
+
+<script>
+    import { SceneMap } from '@rpgjs/client'
+    import { mount } from 'canvasengine'
+
+    mount((element) => {
+        element.props.context.viewport.setZoom(2, true)
+    })
+</script>

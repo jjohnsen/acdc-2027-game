@@ -1,0 +1,137 @@
+.organizer-hud-layer {
+    pointer-events: none !important;
+}
+
+.organizer-hud.rpg-ui-panel {
+    position: fixed;
+    top: 56px;
+    right: 16px;
+    width: min(280px, calc(100vw - 32px));
+    max-height: calc(100dvh - 88px);
+    overflow: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 6px;
+    pointer-events: auto;
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.organizer-hud-heading h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.organizer-hud-heading span,
+.organizer-hud-roster small {
+    opacity: 0.75;
+}
+
+.organizer-hud-data {
+    margin: 16px 0;
+}
+
+.organizer-hud-data div,
+.organizer-hud-roster li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+}
+
+.organizer-hud-data dd {
+    margin: 0;
+    text-align: right;
+}
+
+.organizer-hud-roster summary {
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+.organizer-hud-roster ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.organizer-hud-roster small {
+    text-align: right;
+}
+
+.organizer-hud-player-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 50%;
+    flex-shrink: 0;
+}
+
+.organizer-hud-roster li[data-online="false"] {
+    opacity: 0.65;
+}
+
+.organizer-hud-roster li[data-online="true"] .organizer-hud-player-status {
+    color: #85d6a0;
+    opacity: 1;
+}
+
+.organizer-hud-roster li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) 28px;
+    align-items: center;
+    gap: 8px;
+}
+
+.organizer-hud-player-meta {
+    max-width: none;
+}
+
+.organizer-hud-action {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.organizer-hud-action[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.organizer-hud-action:hover:not([aria-disabled="true"]),
+.organizer-hud-action:focus-visible {
+    color: #f2b6b6;
+}
+
+.organizer-hud-confirmation,
+.organizer-hud-feedback {
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.organizer-hud-confirmation p {
+    margin: 0 0 8px;
+}
+
+.organizer-hud-confirmation > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.organizer-hud span,
+.organizer-hud dd,
+.organizer-hud small {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}

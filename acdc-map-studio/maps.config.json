@@ -1,0 +1,5 @@
+{
+  "maps": ["pallet-town"],
+  "tilesets": ["pallet-town"],
+  "images": ["pallet-town.png"]
+}

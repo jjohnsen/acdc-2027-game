@@ -1,0 +1,90 @@
+# Map Studio to RPGJS
+
+Edit the JSON sources here. Tiled and the registered Tiled MCP server share
+`maps/<id>.tmj`, `tilesets/<name>.tsj` and `assets/<name>.png`. The watcher
+owns **only** the configured TMX, TSX and PNG copies in
+`../acdc-rpgjs-game/src/tiled/`. Never edit those copies by hand. The XML
+files beside Studio sources are old exports and are not inputs.
+
+## Start a preview
+
+Use Node 22.19 or newer and the installed dependencies in the game checkout.
+The exporter uses Tiled's native CLI and the game's CanvasEngine parser.
+On Windows it looks for `C:\Program Files\Tiled\tiled.exe`. Set `TILED_EXE`
+to override the executable path. Studio needs no separate npm install.
+
+Reuse running processes. Otherwise start these in separate terminals, in order.
+
+| Folder | Command | Ready when |
+| --- | --- | --- |
+| `acdc-rpgjs-game` | `npm run worker` | Local worker listens on port 8787 |
+| `acdc-rpgjs-game` | `npm run dev` | Vite reports maps published to the local worker |
+| `acdc-map-studio` | `npm run watch` | Initial sync reports updated or up to date |
+
+## Edit, sync, play
+
+1. **Use one writer at a time.** Save pending Tiled edits before asking MCP
+   to edit. After an MCP apply, reload the changed map and tilesets in Tiled
+   before saving again. Never discard unsaved work.
+2. **Edit the source.** In Tiled, save with Ctrl+S. For agent edits, use the
+   registered Tiled MCP tools with Studio-relative paths. Read capabilities
+   and the map summary, preview with current revision and dependency pins,
+   then apply the approved change set. Re-read before each new plan. On a
+   conflict or uncertain write, inspect the saved state before retrying.
+   Verify with `tiled_validate` and `tiled_render_preview` at scale 2.
+3. **Check the terminals.** The watcher waits 300 ms after saves, stages and
+   checks the configured files, then replaces changed images, TSX and TMX
+   in that order. A failed conversion leaves the previous game files in place.
+   Correct the source and save again. After a change, look for Vite's
+   `maps republished` message. No changes means no republish.
+4. **Play at [localhost:5173](http://localhost:5173/).** Use the local player
+   account and WASD. Check the sprite, foreground, walkable paths and blocked
+   edges. Refresh after republish if the client still shows the previous map.
+   Development starts in Pallet Town at pixel (176, 144) with fixed 2x zoom.
+
+For a one-off run use `npm run validate` (dry run) or `npm run export` (sync).
+`npm test` exercises conversion and watcher recovery with disposable copies.
+After syncing, run `node --test test/tiled-collision.test.mjs` from the game
+folder to check Pallet Town's native hitboxes and spawn.
+
+## RPGJS map conventions
+
+Use finite orthogonal maps, top-level layers, external atlas TSJs and PNGs.
+Pallet Town uses 16 x 16 pixel tiles. Keep coordinates in original map pixels.
+Zoom belongs to the game viewport. Use the following layer order.
+
+| Layer | Type | Purpose |
+| --- | --- | --- |
+| Ground | Tile | Required base terrain |
+| Terrain, Buildings, Details, Decorations | Tile | Optional paths, structures and props below actors |
+| Events | Object | Required actor layer. Keep opacity above zero. Export makes it visible so RPGJS draws the player |
+| Foreground | Tile | Canopies and other art above actors |
+
+Keep NPC, Warp, Trigger, Sign and Spawn markers as named points on Events.
+Mark destinations and IDs with custom properties. Markers need matching game
+logic for interactions.
+
+## Tile collisions
+
+Use [RPGJS tile collision](https://v5.rpgjs.dev/tiled#automatic-collision-detection).
+In Tiled, edit the **external tileset**, select a blocking tile, add a Boolean
+custom property named `collision`, check it and save the TSJ. In MCP use
+`tiled_update_tile` with `type: "bool"` and `value: true`. Leave walkable tiles
+unset or false. Save the tileset as well as the map when both change.
+
+The installed engine reads the top occupied tile at each height level. Check
+overlays and other uses of the tile before flagging it. Use a distinct tile
+when identical artwork must be walkable in one place and solid in another.
+Pallet Town uses level zero. Its hidden `Collision` object layer is a snapshot
+of the original layout for comparison only. Editing those rectangles has no
+effect on gameplay. Keep the spawn clear and play-test both sides of a boundary.
+
+## Add a map
+
+Use flat filenames with letters, digits, hyphens or underscores. Register map
+and tileset basenames without extensions and PNG names with extensions in
+`maps.config.json`. Only list outputs intended to be managed by Studio.
+Register the same map ID in the game's `vite.config.ts` devServer.mapIds and
+`src/modules/main/server.ts` maps array. Set tile collision flags and add a
+reachable warp or development spawn in the game. Removing an entry stops
+syncing it and leaves existing game files alone.
