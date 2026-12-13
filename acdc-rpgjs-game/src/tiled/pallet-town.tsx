@@ -41,14 +41,26 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="750">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="751">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
  <tile id="756">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="757">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="764">
@@ -71,6 +83,21 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="1377">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1378">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1379">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
  <tile id="1380">
   <properties>
    <property name="collision" type="bool" value="true"/>
@@ -84,41 +111,49 @@
  <tile id="1385">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1386">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1387">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1393">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1394">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1395">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1396">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1400">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1401">
@@ -139,6 +174,7 @@
  <tile id="1404">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1408">
@@ -166,6 +202,21 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="1413">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1416">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1417">
+  <properties>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
  <tile id="1420">
   <properties>
    <property name="collision" type="bool" value="true"/>
@@ -179,71 +230,95 @@
  <tile id="1424">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1425">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1427">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1428">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1429">
+  <properties>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1432">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1433">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1435">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1436">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1437">
+  <properties>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1440">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1441">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1442">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1443">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1444">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1445">
   <properties>
    <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
  <tile id="1448">

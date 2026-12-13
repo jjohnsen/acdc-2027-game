@@ -9,3 +9,4 @@ dist/
 *.gba
 /.codex/config.toml
 /acdc-map-studio/references/
+/acdc-map-studio/utils/tiled/

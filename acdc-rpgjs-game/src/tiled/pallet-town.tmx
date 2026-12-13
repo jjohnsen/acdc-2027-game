@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="30">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="30">
  <tileset firstgid="1" source="pallet-town.tsx"/>
+ <tileset firstgid="1473" source="collision-overlay.tsx"/>
  <layer id="1" name="Ground" width="24" height="20">
   <data encoding="csv">
 29,30,29,30,29,30,29,30,29,30,29,32,679,680,31,30,29,30,29,30,29,30,29,30,
@@ -202,6 +203,9 @@
   <object id="29" name="South - Route 21 North" type="Connection" x="112" y="304" width="64" height="16"/>
  </objectgroup>
  <layer id="4" name="Foreground" width="24" height="20">
+  <properties>
+   <property name="z" type="int" value="0"/>
+  </properties>
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 757,758,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,757,758,
@@ -225,18 +229,31 @@
 757,0,751,752,751,752,0,0,0,0,0,0,0,0,0,0,0,0,751,752,751,752,0,758
 </data>
  </layer>
- <objectgroup id="5" name="Collision" visible="0">
-  <object id="15" name="Blocked" type="Collision" x="0" y="0" width="192" height="32"/>
-  <object id="16" name="Blocked" type="Collision" x="224" y="0" width="160" height="32"/>
-  <object id="17" name="Blocked" type="Collision" x="0" y="32" width="32" height="288"/>
-  <object id="18" name="Blocked" type="Collision" x="352" y="32" width="32" height="288"/>
-  <object id="19" name="Blocked" type="Collision" x="80" y="64" width="80" height="48"/>
-  <object id="20" name="Blocked" type="Collision" x="224" y="64" width="80" height="48"/>
-  <object id="21" name="Blocked" type="Collision" x="64" y="112" width="96" height="16"/>
-  <object id="22" name="Blocked" type="Collision" x="208" y="112" width="96" height="16"/>
-  <object id="23" name="Blocked" type="Collision" x="208" y="160" width="112" height="64"/>
-  <object id="24" name="Blocked" type="Collision" x="80" y="176" width="80" height="16"/>
-  <object id="25" name="Blocked" type="Collision" x="80" y="224" width="16" height="16"/>
-  <object id="26" name="Blocked" type="Collision" x="208" y="256" width="96" height="16"/>
- </objectgroup>
+ <layer id="6" name="Foreground Collision" width="24" height="20" opacity="0.5">
+  <properties>
+   <property name="z" type="int" value="-1"/>
+  </properties>
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1473,1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,
+0,0,0,0,0,1473,1473,1473,1473,1473,0,0,0,0,1473,1473,1473,1473,1473,0,0,0,0,0,
+1473,0,0,0,0,1473,1473,1473,1473,1473,0,0,0,0,1473,1473,1473,1473,1473,0,0,0,0,1473,
+0,0,0,0,0,1473,0,0,0,1473,0,0,0,0,1473,0,0,0,1473,0,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,1473,1473,1473,1473,1473,1473,1473,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,1473,1473,1473,1473,1473,1473,1473,0,0,0,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,1473,1473,0,1473,1473,1473,1473,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473
+</data>
+ </layer>
 </map>
