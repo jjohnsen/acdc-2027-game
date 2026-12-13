@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdtempSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, join, resolve } from 'node:path'
@@ -47,6 +48,7 @@ function exportXml(kind, source, target) {
 function stage(root, temp, { files, maps, tilesets, images }) {
   const outputs = new Map()
   const names = new Map()
+  const runtimeTilesByPath = new Map()
   for (const name of images) {
     const path = join(root, 'assets', name)
     const bytes = files.get(path)
@@ -66,19 +68,37 @@ function stage(root, temp, { files, maps, tilesets, images }) {
 
   for (const id of tilesets) {
     const path = join(root, 'tilesets', id + '.tsj')
-    const source = JSON.parse(files.get(path))
+    const sourceBytes = files.get(path)
+    const source = JSON.parse(sourceBytes)
     const image = names.get(resolve(root, 'tilesets', source.image ?? ''))
     check(image, id + ': expected a configured PNG atlas')
     const png = outputs.get(image)
     check(png.readUInt32BE(16) === source.imagewidth && png.readUInt32BE(20) === source.imageheight,
       id + ': PNG dimensions differ from the TSJ. Update the tileset in Tiled.')
     const name = id + '.tsx'
-    const xml = exportXml('tileset', path, join(temp, name))
+    // CanvasEngine caches tileset metadata by name across map publications.
+    const revision = createHash('sha256').update(sourceBytes).digest('hex').slice(0, 16)
+    const runtimeName = `${source.name} [${revision}]`
+    const exportSource = join(temp, id + '.tsj')
+    writeFileSync(exportSource, JSON.stringify({ ...source, name: runtimeName }))
+    const xml = exportXml('tileset', exportSource, join(temp, name))
       .replace(/<image\b[^>]*?\bsource="([^"]+)"/g, localReference)
     const parsed = new TiledParser(xml).parseTileset()
-    check(parsed.image?.source === image && parsed.tilecount === source.tilecount, id + ': TSX mismatch')
+    check(parsed.name === runtimeName && parsed.image?.source === image &&
+      parsed.tilecount === source.tilecount, id + ': TSX mismatch')
     const parsedTiles = new Map(parsed.tiles.map(tile => [tile.id, tile]))
+    const runtimeTiles = new Map()
     for (const tile of source.tiles ?? []) {
+      const runtime = tile.properties?.find(property => property.name === 'runtimeTile')
+      if (runtime) {
+        const from = parsedTiles.get(tile.id)?.properties
+        const to = parsedTiles.get(runtime.value)?.properties
+        check(runtime.type === 'int' && Number.isInteger(runtime.value) &&
+          runtime.value >= 0 && runtime.value < source.tilecount && runtime.value !== tile.id &&
+          from?.collision === true && to?.collision === true && from.z === to.z,
+        id + ': runtimeTile on tile ' + tile.id + ' must reference a different blocking tile at the same z')
+        runtimeTiles.set(tile.id, runtime.value)
+      }
       const flag = tile.properties?.find(property => property.name === 'collision')
       if (!flag) continue
       check(flag.type === 'bool' && typeof flag.value === 'boolean',
@@ -86,6 +106,7 @@ function stage(root, temp, { files, maps, tilesets, images }) {
       check(parsedTiles.get(tile.id)?.properties?.collision === flag.value,
         id + ': collision changed during TSX export on tile ' + tile.id)
     }
+    runtimeTilesByPath.set(path, runtimeTiles)
     names.set(path, name)
     outputs.set(name, Buffer.from(xml))
   }
@@ -100,11 +121,34 @@ function stage(root, temp, { files, maps, tilesets, images }) {
       id + ': expected one Events object layer with nonzero opacity')
     check(layers.some(l => l.name === 'Ground' && l.type === 'tilelayer'), id + ': missing Ground tile layer')
     check(layers.every(l => ['objectgroup', 'tilelayer'].includes(l.type)), id + ': unsupported layer type')
-    const refs = source.tilesets.map(t => names.get(resolve(root, 'maps', t.source ?? '')))
+    const tilesetPaths = source.tilesets.map(t => resolve(root, 'maps', t.source ?? ''))
+    const refs = tilesetPaths.map(path => names.get(path))
     check(refs.length && refs.every(name => name?.endsWith('.tsx')), id + ': expected configured external tilesets')
 
+    const runtimeGids = new Map()
+    for (const [index, tilesetPath] of tilesetPaths.entries()) {
+      const firstgid = source.tilesets[index].firstgid
+      for (const [from, to] of runtimeTilesByPath.get(tilesetPath)) {
+        runtimeGids.set(firstgid + from, firstgid + to)
+      }
+    }
+    let exportSource = path
+    if (runtimeGids.size) {
+      for (const layer of layers.filter(layer => layer.type === 'tilelayer')) {
+        check(Array.isArray(layer.data), id + ': runtimeTile requires uncompressed JSON tile layers')
+        layer.data = layer.data.map(rawGid => {
+          const gid = rawGid & 0x0fffffff
+          const changed = runtimeGids.get(gid)
+          return changed === undefined ? rawGid : (rawGid - gid + changed) >>> 0
+        })
+      }
+      // The staging directory and maps/ both sit directly under the Studio root.
+      exportSource = join(temp, id + '.tmj')
+      writeFileSync(exportSource, JSON.stringify(source))
+    }
+
     const name = id + '.tmx'
-    const xml = exportXml('map', path, join(temp, name))
+    const xml = exportXml('map', exportSource, join(temp, name))
       .replace(/<tileset\b[^>]*?\bsource="([^"]+)"/g, localReference)
       .replace(/<objectgroup\b[^>]*\bname="Events"[^>]*>/g, tag => tag.replace(' visible="0"', ''))
     const parsed = new TiledParser(xml).parseMap()

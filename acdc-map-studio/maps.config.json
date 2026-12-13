@@ -1,5 +1,5 @@
 {
   "maps": ["pallet-town"],
-  "tilesets": ["pallet-town", "collision-overlay"],
-  "images": ["pallet-town.png", "collision-overlay.png"]
+  "tilesets": ["pallet-town"],
+  "images": ["pallet-town.png"]
 }

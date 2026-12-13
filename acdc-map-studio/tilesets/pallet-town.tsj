@@ -73,7 +73,7 @@
         }
       ]
     },
-    {
+    {"id":291,"animation":[{"tileid":1459,"duration":167},{"tileid":1460,"duration":167},{"tileid":1461,"duration":167},{"tileid":1462,"duration":167}]},{"id":298,"animation":[{"tileid":1388,"duration":167},{"tileid":1389,"duration":167},{"tileid":1390,"duration":167},{"tileid":1391,"duration":167}]},{"id":299,"animation":[{"tileid":1344,"duration":167},{"tileid":1345,"duration":167},{"tileid":1346,"duration":167},{"tileid":1347,"duration":167}]},{"id":300,"animation":[{"tileid":1336,"duration":167},{"tileid":1337,"duration":167},{"tileid":1338,"duration":167},{"tileid":1339,"duration":167}]},{"id":721,"animation":[{"tileid":1320,"duration":167},{"tileid":1321,"duration":167},{"tileid":1322,"duration":167},{"tileid":1323,"duration":167}]},{"id":722,"animation":[{"tileid":1312,"duration":167},{"tileid":1313,"duration":167},{"tileid":1314,"duration":167},{"tileid":1315,"duration":167}]},{
       "id": 738,
       "properties": [
         {
@@ -93,7 +93,7 @@
         }
       ]
     },
-    {
+    {"id":740,"animation":[{"tileid":1465,"duration":167},{"tileid":1466,"duration":167},{"tileid":1467,"duration":167},{"tileid":1468,"duration":167}]},{
       "id": 750,
       "properties": [
         {
@@ -797,6 +797,6 @@
           "value": true
         }
       ]
-    }
+    },{"id":1470,"properties":[{"name":"collision","type":"bool","value":true},{"name":"runtimeTile","type":"int","value":1471},{"name":"z","type":"int","value":1}]},{"id":1471,"properties":[{"name":"collision","type":"bool","value":true},{"name":"z","type":"int","value":1}]}
   ]
 }

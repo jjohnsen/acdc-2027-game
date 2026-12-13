@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="Pallet Town" tilewidth="16" tileheight="16" tilecount="1472" columns="32">
+<tileset version="1.10" tiledversion="1.12.2" name="Pallet Town [8b0f64d101cb4d82]" tilewidth="16" tileheight="16" tilecount="1472" columns="32">
  <image source="pallet-town.png" width="512" height="736"/>
  <tile id="22">
   <properties>
@@ -31,6 +31,54 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="291">
+  <animation>
+   <frame tileid="1459" duration="167"/>
+   <frame tileid="1460" duration="167"/>
+   <frame tileid="1461" duration="167"/>
+   <frame tileid="1462" duration="167"/>
+  </animation>
+ </tile>
+ <tile id="298">
+  <animation>
+   <frame tileid="1388" duration="167"/>
+   <frame tileid="1389" duration="167"/>
+   <frame tileid="1390" duration="167"/>
+   <frame tileid="1391" duration="167"/>
+  </animation>
+ </tile>
+ <tile id="299">
+  <animation>
+   <frame tileid="1344" duration="167"/>
+   <frame tileid="1345" duration="167"/>
+   <frame tileid="1346" duration="167"/>
+   <frame tileid="1347" duration="167"/>
+  </animation>
+ </tile>
+ <tile id="300">
+  <animation>
+   <frame tileid="1336" duration="167"/>
+   <frame tileid="1337" duration="167"/>
+   <frame tileid="1338" duration="167"/>
+   <frame tileid="1339" duration="167"/>
+  </animation>
+ </tile>
+ <tile id="721">
+  <animation>
+   <frame tileid="1320" duration="167"/>
+   <frame tileid="1321" duration="167"/>
+   <frame tileid="1322" duration="167"/>
+   <frame tileid="1323" duration="167"/>
+  </animation>
+ </tile>
+ <tile id="722">
+  <animation>
+   <frame tileid="1312" duration="167"/>
+   <frame tileid="1313" duration="167"/>
+   <frame tileid="1314" duration="167"/>
+   <frame tileid="1315" duration="167"/>
+  </animation>
+ </tile>
  <tile id="738">
   <properties>
    <property name="collision" type="bool" value="true"/>
@@ -40,6 +88,14 @@
   <properties>
    <property name="collision" type="bool" value="true"/>
   </properties>
+ </tile>
+ <tile id="740">
+  <animation>
+   <frame tileid="1465" duration="167"/>
+   <frame tileid="1466" duration="167"/>
+   <frame tileid="1467" duration="167"/>
+   <frame tileid="1468" duration="167"/>
+  </animation>
  </tile>
  <tile id="750">
   <properties>
@@ -354,6 +410,19 @@
  <tile id="1464">
   <properties>
    <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="1470">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+   <property name="runtimeTile" type="int" value="1471"/>
+   <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1471">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+   <property name="z" type="int" value="1"/>
   </properties>
  </tile>
 </tileset>

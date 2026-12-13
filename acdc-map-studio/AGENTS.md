@@ -75,9 +75,16 @@ unset or false. Save the tileset as well as the map when both change.
 The installed engine reads the top occupied tile at each height level. Check
 overlays and other uses of the tile before flagging it. Use a distinct tile
 when identical artwork must be walkable in one place and solid in another.
-Pallet Town uses level zero. Its hidden `Collision` object layer is a snapshot
-of the original layout for comparison only. Editing those rectangles has no
-effect on gameplay. Keep the spawn clear and play-test both sides of a boundary.
+Pallet Town's `Foreground Collision` layer is a visible red editor overlay at
+50% opacity. Its red tile uses `runtimeTile` to select a transparent tile in
+the same atlas during export. Both tiles have `collision: true` and tile
+`z: 1`. The 66 overlay cells mirror the blocking Foreground cells, and the
+layer's `z: -1` keeps those blockers at ground height.
+Keep it synchronized when changing Foreground collision. Keep the spawn clear
+and play-test both sides of a boundary.
+
+`Water Collision` uses the same overlay tile and ground-height setting for
+the 12 ocean tiles in southern Pallet Town.
 
 ## Add a map
 
