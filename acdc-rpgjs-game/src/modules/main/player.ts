@@ -74,7 +74,7 @@ export const player: RpgPlayerHooks = {
     onConnected(player) {
         console.log(`[CONNECTED] Player: ${player.id}`)
 
-        player.setGraphic('hero')
+        player.setGraphic(getAccount(player.id)?.graphic ?? 'hero')
         player.setHitbox(12, 12)
         player.changeMap('pallet-town', 'start')
 

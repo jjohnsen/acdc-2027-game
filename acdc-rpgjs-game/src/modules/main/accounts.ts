@@ -9,6 +9,7 @@ export interface Account {
   name: string;
   role: Role;
   teamId?: string;
+  graphic?: string;
 }
 
 export const accounts: Account[] = [
@@ -33,6 +34,12 @@ export const accounts: Account[] = [
     name: "Player",
     role: "participant",
     teamId: "pikachu"
+  },
+  {
+    id: "jaj",
+    name: "jaj",
+    role: "participant",
+    graphic: "jaj"
   }
 ];
 

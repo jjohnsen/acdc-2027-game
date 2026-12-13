@@ -24,6 +24,11 @@ export default {
             id: 'female',
             image: 'spritesheets/female.png',
             ...Presets.RMSpritesheet(3, 4)
+          },
+          {
+            id: 'jaj',
+            image: 'spritesheets/jaj.png',
+            ...Presets.RMSpritesheet(3, 4)
           }
         ]
       }
