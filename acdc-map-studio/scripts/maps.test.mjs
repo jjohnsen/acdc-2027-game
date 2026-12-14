@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { EventEmitter, once } from 'node:events'
 import { syncMaps, watchMaps } from './maps.mjs'
@@ -14,13 +14,38 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const output = join(root, 'game')
   for (const dir of ['maps', 'tilesets', 'assets', 'game']) mkdirSync(join(root, dir))
-  for (const file of [
-    'maps.config.json', 'maps/pallet-town.tmj', 'tilesets/pallet-town.tsj', 'assets/pallet-town.png'
-  ]) {
+  writeFileSync(join(root, 'maps.config.json'), JSON.stringify({
+    maps: ['pallet-town'], tilesets: ['pallet-town'], images: ['pallet-town.png']
+  }))
+  for (const file of ['maps/pallet-town.tmj', 'tilesets/pallet-town.tsj', 'assets/pallet-town.png']) {
     copyFileSync(join(studio, file), join(root, file))
   }
   return { root, output }
 }
+
+test('Viridian City matches the optional FireRed layout, layers and walking boundaries', t => {
+  const data = join(studio, 'reference/pokefirered/data')
+  if (!existsSync(data)) return t.skip('FireRed reference is not installed')
+  const blocks = readFileSync(join(data, 'layouts/ViridianCity/map.bin'))
+  const attributes = Buffer.concat(['primary/general', 'secondary/viridian_city'].map(set =>
+    readFileSync(join(data, 'tilesets', set, 'metatile_attributes.bin'))))
+  const map = JSON.parse(readFileSync(join(studio, 'maps/viridian-city.tmj')))
+  const layer = Object.fromEntries(map.layers.map(l => [l.name, l.data]))
+  const first = map.tilesets[0].firstgid
+  assert.equal(map.width * map.height * 2, blocks.length)
+  for (let i = 0; i < blocks.length / 2; i++) {
+    const block = blocks.readUInt16LE(i * 2)
+    const id = block & 0x3ff
+    const covered = ((attributes.readUInt32LE(id * 4) >>> 29) & 3) === 1
+    const position = `(${i % map.width}, ${Math.floor(i / map.width)})`
+    assert.equal(layer.Ground[i], first + id, position)
+    // The two planes occupy separate 736-cell ranges. Empty tops are omitted.
+    const top = covered ? layer.Details[i] : layer.Foreground[i]
+    if (top) assert.equal(top, first + 736 + id, position)
+    assert.equal(covered ? layer.Foreground[i] : layer.Details[i], 0, position)
+    assert.equal(Boolean(layer.Collision[i]), Boolean(block & 0xc00) || block >>> 12 === 1, position)
+  }
+})
 
 test('dry run, export, visible actors, local references and idempotent sync', t => {
   const options = fixture(t)

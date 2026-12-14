@@ -65,6 +65,8 @@ export default defineModule<RpgServer>({
           "Hello, challenger! Welcome to ACDC! Visit my lab before heading north. Every developer needs a starter!"),
 
         Warp('MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB', 'oaks-lab', { x: 98, y: 178 }),
+        ...[16, 17, 18, 19].map(x =>
+          Warp('ViridianExit' + x, 'viridian-city', { x: 370, y: 594 })),
 
         Sign('OaksLabSign',
           "PROFESSOR OAK'S LAB\nWhere great ideas meet questionable architecture."),
@@ -93,6 +95,28 @@ export default defineModule<RpgServer>({
 
         Sign('TrainerTips',
           "TRAINER TIPS\nVisit Professor Oak before heading north. Even the best developers need onboarding.")
+      ]
+    },
+    {
+      id: 'viridian-city',
+      events: [
+        ...[22, 23, 24, 25].map(x =>
+          Warp('Route1Exit' + x, 'pallet-town', { x: 274, y: 34 })),
+
+        Inspect('ViridianSign', "VIRIDIAN CITY\nSouth • Route 1 to Pallet Town"),
+        Inspect('GymSign', "VIRIDIAN GYM\nClosed until the leader approves the last pull request."),
+        Inspect('NorthTips', "TRAINER TIPS\nThe northern road leads to Route 2. The trail is closed today."),
+        Inspect('SouthTips', "TRAINER TIPS\nHead south for Route 1 and Professor Oak's lab in Pallet Town."),
+        Inspect('HouseDoor', "A handwritten note reads: Working from home. Please knock after the demo."),
+        Inspect('GymDoor', "The Gym door is locked."),
+        Inspect('SchoolDoor', "TRAINER SCHOOL\nToday's lesson: Save before you experiment."),
+        Inspect('MartDoor', "POKÉ MART\nOut of stock: Potions, Antidotes and USB-C adapters."),
+        Inspect('CenterDoor', "POKÉMON CENTER\nOur healing machine is restarting. Please wait outside."),
+
+        TiledNpc('CityGuide', 'female', 'City Guide',
+          "Welcome to Viridian City! The school is just south of here. The Gym is on the hill northeast of town."),
+        TiledNpc('Gardener', 'jaj', 'Gardener',
+          "I automated the sprinklers. That pond used to be a flower bed.")
       ]
     },
     {

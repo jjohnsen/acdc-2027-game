@@ -221,3 +221,59 @@ test('Oak’s Lab keeps the central aisle, entry and three exits clear', async (
     assert.ok(!blocked.has(5 * parsedMap.width + x), 'Each ball must be approachable')
   }
 })
+
+test('Viridian City connects to Route 1 across the full road and its signs are reachable', async () => {
+  const { tsImport } = await import('tsx/esm/api')
+  const { default: server } = await tsImport('../src/modules/main/server.ts', import.meta.url)
+  const hooks = provideTiledMap().find(p => p.meta.server).useValue.server.map
+  const room = { getPlayers: () => [] }
+  for (const id of ['pallet-town', 'viridian-city']) {
+    const parsedMap = parseMap(id)
+    const data = { ...server.maps.find(map => map.id === id), parsedMap }
+    await hooks.onBeforeUpdate(data, room)
+    hooks.onPhysicsInit(room, { mapData: data })
+    const { width, height } = parsedMap
+    const blocked = new Set(data.hitboxes.filter(box => box.z === 0)
+      .map(box => box.y / 16 * width + box.x / 16))
+    const city = id === 'viridian-city'
+    const spawn = city ? data.positions.start : data.positions.Route1Return
+    assert.deepEqual(spawn, city ? { x: 370, y: 594 } : { x: 274, y: 34 })
+    const start = Math.floor(spawn.y / 16) * width + Math.floor(spawn.x / 16)
+    assert.ok(!blocked.has(start))
+    const reachable = new Set([start])
+    for (const index of reachable) {
+      const x = index % width
+      for (const next of [index - width, index + width, index - 1, index + 1]) {
+        if (next < 0 || next >= width * height || Math.abs(next % width - x) > 1) continue
+        if (!blocked.has(next)) reachable.add(next)
+      }
+    }
+    for (const x of city ? [22, 23, 24, 25] : [16, 17, 18, 19]) {
+      const name = (city ? 'Route1Exit' : 'ViridianExit') + x
+      const exit = data.events.find(event => event.id === name)
+      const y = city ? height - 1 : 0
+      assert.deepEqual([exit.x, exit.y], [x * 16 + 2, y * 16 + 2])
+      assert.ok(reachable.has(y * width + x))
+      let destination
+      await exit.event.onPlayerTouch({ changeMap(...args) { destination = args } })
+      assert.deepEqual(destination, city ? ['pallet-town', { x: 274, y: 34 }] : ['viridian-city', { x: 370, y: 594 }])
+    }
+    if (!city) continue
+    assert.deepEqual([width, height], [48, 40])
+    assert.equal(blocked.size, 1047 + 30) // Solid cells plus the pond at water elevation
+    for (const [x, y] of [[26, 26], [25, 11], [36, 10], [25, 18], [36, 19]]) {
+      assert.ok(blocked.has(y * width + x), `Door at (${x}, ${y}) should be solid`)
+      assert.ok(reachable.has((y + 1) * width + x), `Door at (${x}, ${y}) needs a clear approach`)
+    }
+    for (let y = 26; y <= 30; y++) {
+      for (let x = 11; x <= 16; x++) assert.ok(blocked.has(y * width + x), 'The pond blocks walking')
+    }
+    for (const { id, x, y } of data.events) {
+      const index = Math.floor(y / 16) * width + Math.floor(x / 16)
+      if (/Sign$|Tips$|Door$/.test(id)) {
+        assert.ok(blocked.has(index))
+        assert.ok([1, -1, width, -width].some(offset => reachable.has(index + offset)), id)
+      } else assert.ok(reachable.has(index), id)
+    }
+  }
+})

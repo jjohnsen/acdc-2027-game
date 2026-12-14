@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="36" height="60" tilewidth="16" tileheight="16" infinite="0" nextlayerid="9" nextobjectid="35">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="36" height="60" tilewidth="16" tileheight="16" infinite="0" nextlayerid="9" nextobjectid="40">
  <tileset firstgid="1" source="pallet-town.tsx"/>
  <layer id="1" name="Ground" width="36" height="60">
   <data encoding="csv">
@@ -325,6 +325,37 @@
    <point/>
   </object>
   <object id="34" name="LabReturn" type="Spawn" x="354" y="870">
+   <point/>
+  </object>
+  <object id="35" name="ViridianExit16" type="Warp" x="258" y="2">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="start"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="36" name="ViridianExit17" type="Warp" x="274" y="2">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="start"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="37" name="ViridianExit18" type="Warp" x="290" y="2">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="start"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="38" name="ViridianExit19" type="Warp" x="306" y="2">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="start"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="39" name="Route1Return" type="Spawn" x="274" y="34">
    <point/>
   </object>
  </objectgroup>

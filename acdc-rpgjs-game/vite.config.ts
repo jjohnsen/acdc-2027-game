@@ -15,7 +15,7 @@ export default defineConfig({
       server: serverModule,
       devServer: {
         target: "http://127.0.0.1:8787",
-        mapIds: ["simplemap", "pallet-town", "oaks-lab"],
+        mapIds: ["simplemap", "pallet-town", "oaks-lab", "viridian-city"],
         tiledBasePaths: ["src/tiled"],
         mapUpdateToken: process.env.RPGJS_MAP_UPDATE_TOKEN,
       },
