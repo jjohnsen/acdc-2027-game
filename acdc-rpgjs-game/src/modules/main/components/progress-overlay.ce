@@ -1,0 +1,91 @@
+<DOMContainer width="100%" height="100%" class="progress-overlay-layer">
+    <aside class="progress-overlay rpg-ui-panel" aria-label="Player Progress">
+        <header class="progress-overlay-header">
+            <div>
+                <h2>PLAYER_PROGRESS</h2>
+                <small>{playerId()} · {storageLabel()}</small>
+            </div>
+            <div class="progress-overlay-header-actions">
+                <button class="rpg-ui-btn progress-overlay-btn" type="button" click={() => onInteraction('refresh')}>Refresh</button>
+                <button class="rpg-ui-btn progress-overlay-btn" type="button" click={() => onInteraction('close')}>Close</button>
+            </div>
+        </header>
+
+        @if (message()) {
+            <p class="progress-overlay-status" data-error={isError() ? 'true' : 'false'} role="status">{message()}</p>
+        }
+
+        <section class="progress-overlay-section">
+            <h3>Starter</h3>
+            <div class="progress-overlay-chips">
+                <button
+                    class="rpg-ui-btn progress-overlay-chip"
+                    type="button"
+                    data-active={starter() === '' ? 'true' : 'false'}
+                    click={() => onInteraction('set-starter', { starter: '' })}
+                >
+                    None
+                </button>
+                @for (name of starterList()) {
+                    <button
+                        class="rpg-ui-btn progress-overlay-chip"
+                        type="button"
+                        data-active={starter() === name ? 'true' : 'false'}
+                        click={() => onInteraction('set-starter', { starter: name })}
+                    >
+                        {name}
+                    </button>
+                }
+            </div>
+        </section>
+
+        <section class="progress-overlay-section">
+            <h3>Quests</h3>
+            @for (quest of questList()) {
+                <div class="progress-overlay-quest">
+                    <div class="progress-overlay-quest-heading">
+                        <strong>{quest.title}</strong>
+                        <small>{quest.id}</small>
+                    </div>
+                    <div class="progress-overlay-chips">
+                        @for (stage of quest.stages) {
+                            <button
+                                class="rpg-ui-btn progress-overlay-chip"
+                                type="button"
+                                data-active={quest.stage === stage ? 'true' : 'false'}
+                                click={() => onInteraction('set-quest', { questId: quest.id, stage })}
+                            >
+                                {stage}
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+
+        <footer class="progress-overlay-footer">
+            <button class="rpg-ui-btn progress-overlay-btn progress-overlay-reset" type="button" click={() => onInteraction('reset')}>
+                Reset progress
+            </button>
+        </footer>
+
+        <details class="progress-overlay-raw">
+            <summary>Raw JSON</summary>
+            <pre>{rawJson()}</pre>
+        </details>
+    </aside>
+</DOMContainer>
+
+<script>
+    import { computed } from 'canvasengine'
+
+    const { data, onInteraction } = defineProps()
+    const playerId = computed(() => data()?.playerId || '')
+    const storageLabel = computed(() => data()?.storage === 'durable-object' ? 'Durable Object' : 'Local only')
+    const starter = computed(() => data()?.starter ?? '')
+    const starterList = computed(() => data()?.starters ?? [])
+    const questList = computed(() => data()?.quests ?? [])
+    const message = computed(() => data()?.message || '')
+    const isError = computed(() => Boolean(data()?.error))
+    const rawJson = computed(() => JSON.stringify(data()?.progress ?? {}, null, 2))
+</script>

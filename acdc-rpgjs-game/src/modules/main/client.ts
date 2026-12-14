@@ -3,9 +3,11 @@ import { defineModule } from '@rpgjs/common'
 import type { RpgClient } from '@rpgjs/client'
 import { signal } from 'canvasengine'
 import OrganizerHud from './components/organizer-hud.ce'
+import ProgressOverlay from './components/progress-overlay.ce'
 import MapScene from './components/map-scene.ce'
 import PlayerLabel from './components/player-label.ce'
 import './components/organizer-hud.css'
+import './components/progress-overlay.css'
 import './components/field-dialog.css'
 
 if (typeof window !== 'undefined') {
@@ -42,5 +44,8 @@ export default defineModule<RpgClient>({
         id: 'organizer-hud',
         component: OrganizerHud,
         autoDisplay: true
+    }, {
+        id: 'progress-overlay',
+        component: ProgressOverlay
     }]
 })

@@ -1,0 +1,126 @@
+.progress-overlay-layer {
+    pointer-events: none !important;
+}
+
+.progress-overlay.rpg-ui-panel {
+    position: fixed;
+    top: 56px;
+    left: 16px;
+    width: min(340px, calc(100vw - 32px));
+    max-height: calc(100dvh - 88px);
+    overflow: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 6px;
+    pointer-events: auto;
+    font-size: 13px;
+    letter-spacing: 0;
+}
+
+.progress-overlay-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.progress-overlay-header h2 {
+    margin: 0 0 2px;
+    font-size: 15px;
+}
+
+.progress-overlay-header small,
+.progress-overlay-quest-heading small {
+    opacity: 0.75;
+}
+
+.progress-overlay-header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.progress-overlay-btn,
+.progress-overlay-chip {
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.progress-overlay-status {
+    margin: 0 0 12px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: rgba(133, 214, 160, 0.14);
+    color: #85d6a0;
+    overflow-wrap: anywhere;
+}
+
+.progress-overlay-status[data-error="true"] {
+    background: rgba(242, 182, 182, 0.16);
+    color: #f2b6b6;
+}
+
+.progress-overlay-section {
+    margin: 12px 0;
+}
+
+.progress-overlay-section h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.progress-overlay-quest {
+    margin-bottom: 10px;
+}
+
+.progress-overlay-quest-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.progress-overlay-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.progress-overlay-chip[data-active="true"] {
+    outline: 2px solid #85d6a0;
+    font-weight: 600;
+}
+
+.progress-overlay-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.progress-overlay-reset {
+    color: #f2b6b6;
+}
+
+.progress-overlay-raw {
+    margin-top: 12px;
+}
+
+.progress-overlay-raw summary {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.progress-overlay-raw pre {
+    margin: 8px 0 0;
+    padding: 8px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    font-size: 11px;
+    overflow-x: auto;
+}

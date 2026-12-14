@@ -21,6 +21,8 @@ export interface PlayerProgressStore {
         expected: QuestStage<TId>,
         next: QuestStage<TId>
     ): Promise<PlayerProgress & { changed: boolean }>
+    set(patch: { starter?: StarterName | '', quests?: Partial<QuestProgress> }): Promise<PlayerProgress>
+    reset(): Promise<PlayerProgress>
 }
 
 const stores = new WeakMap<object, DurableObjectNamespace>()
@@ -45,12 +47,14 @@ export function progressStore(player: RpgPlayer): PlayerProgressStore | undefine
     return {
         read: () => request(),
         selectStarter: starter => request({ action: 'starter', starter }),
-        advance: (questId, expected, next) => request({ action: 'advance', questId, expected, next })
+        advance: (questId, expected, next) => request({ action: 'advance', questId, expected, next }),
+        set: patch => request({ action: 'set', ...patch }),
+        reset: () => request({ action: 'reset' })
     }
 }
 
 export function getQuestStage<TId extends QuestId>(player: RpgPlayer, questId: TId): QuestStage<TId> {
-    const value = player.getVariable<string>(questVariableKey(questId))
+    const value = player.getVariable?.<string>(questVariableKey(questId))
     const stages = quests[questId].stages as readonly string[]
     return (value && stages.includes(value) ? value : stages[0]) as QuestStage<TId>
 }

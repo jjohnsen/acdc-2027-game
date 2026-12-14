@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import { tsImport } from 'tsx/esm/api'
 
 const { PlayerProgressObject, registerProgressServer, progressStore, applyProgress, getQuestStage,
-    oaksDeployment, questVariableKey, onMartClerkAction, onOakAction, isCodexUnlocked, playerHooks, moduleServer } = await tsImport('./oaks-deployment-fixture.ts', import.meta.url)
+    oaksDeployment, questVariableKey, toggleProgressOverlay, PROGRESS_OVERLAY_ID,
+    onMartClerkAction, onOakAction, isCodexUnlocked, playerHooks, moduleServer } = await tsImport('./oaks-deployment-fixture.ts', import.meta.url)
 
 function makeStorage() {
     let value
@@ -153,4 +154,47 @@ test('existing counter and Oak Tiled events route to the quest', async () => {
     assert.ok(challenger.dialogue.includes('You received the ACDC CODEX!'))
     await event('oaks-lab', 'LOCALID_OAKS_LAB_PROF_OAK').onAction.call(position, challenger)
     assert.match(challenger.dialogue.at(-1), /Squirtle/)
+})
+
+test('progress overlay toggles via progress-overlay action and mutates PLAYER_PROGRESS', async () => {
+    const { player } = setup()
+    const challenger = player('overlay')
+    const guis = new Map()
+    challenger.getGui = id => guis.get(id)
+    challenger.removeGui = id => { guis.delete(id) }
+    challenger.gui = id => {
+        const handlers = new Map()
+        const gui = {
+            data: null,
+            on(name, fn) { handlers.set(name, fn) },
+            open(data) { this.data = data },
+            update(data) { this.data = data },
+            emit(name, payload) { return handlers.get(name)?.(payload) }
+        }
+        guis.set(id, gui)
+        return gui
+    }
+
+    await playerHooks.onInput(challenger, { action: 'progress-overlay' })
+    const gui = guis.get(PROGRESS_OVERLAY_ID)
+    assert.ok(gui)
+    assert.equal(gui.data.storage, 'durable-object')
+    assert.equal(gui.data.starter, '')
+    assert.equal(gui.data.quests[0].stage, 'not-started')
+
+    await gui.emit('set-starter', { starter: 'Charmander' })
+    assert.equal(challenger.starter(), 'Charmander')
+    assert.equal((await progressStore(challenger).read()).starter, 'Charmander')
+
+    await gui.emit('set-quest', { questId: oaksDeployment.id, stage: 'completed' })
+    assert.equal(getQuestStage(challenger, oaksDeployment.id), 'completed')
+    assert.equal((await progressStore(challenger).read()).quests[oaksDeployment.id], 'completed')
+
+    await gui.emit('reset')
+    assert.equal(challenger.starter(), '')
+    assert.equal(getQuestStage(challenger, oaksDeployment.id), 'not-started')
+    assert.equal((await progressStore(challenger).read()).quests[oaksDeployment.id], 'not-started')
+
+    await toggleProgressOverlay(challenger)
+    assert.equal(guis.has(PROGRESS_OVERLAY_ID), false)
 })

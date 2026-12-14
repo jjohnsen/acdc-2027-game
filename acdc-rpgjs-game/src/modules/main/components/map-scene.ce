@@ -51,10 +51,11 @@
         }
         socket.on('map-overlay', receiveOverlay)
         const onKeyDown = (event) => {
-            if (!['KeyC', 'KeyM'].includes(event.code) || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+            if (!['KeyC', 'KeyM', 'KeyN'].includes(event.code) || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
             if (event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return
             if (!engine.scene.currentPlayer()) return
             if (event.code === 'KeyC') return engine.processAction('cycle-sprite')
+            if (event.code === 'KeyN') return engine.processAction('progress-overlay')
             mode = (mode + 1) % 4
             if (geometry) draw()
             else engine.processAction('map-overlay')

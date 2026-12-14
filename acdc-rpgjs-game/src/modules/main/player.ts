@@ -12,6 +12,7 @@ import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
 import { isCodexUnlocked, oaksDeployment } from './quests/oaks-deployment'
 import { applyProgress, getQuestStage, progressStore } from './player-progress'
+import { toggleProgressOverlay } from './progress-overlay'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
@@ -179,6 +180,10 @@ export const player: RpgPlayerHooks = {
                     }
                 }] : []
             })
+        }
+        if (action === 'progress-overlay') {
+            await toggleProgressOverlay(player)
+            return
         }
         if (action === 'cycle-sprite') {
             const currentIndex = playerSprites.indexOf(String(player.graphics()[0]))
