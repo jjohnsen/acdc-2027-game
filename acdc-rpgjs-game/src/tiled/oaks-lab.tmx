@@ -59,7 +59,7 @@
   <object id="7" name="LOCALID_CHARMANDER_BALL" type="Sign" x="162" y="66">
    <point/>
   </object>
-  <object id="8" name="LOCALID_OAKS_LAB_RIVAL" type="NPC" x="82" y="66">
+  <object id="8" name="LOCALID_OAKS_LAB_RIVAL" type="NPC" x="62" y="66">
    <point/>
   </object>
   <object id="9" name="LOCALID_POKEDEX_1" type="Sign" x="66" y="18">

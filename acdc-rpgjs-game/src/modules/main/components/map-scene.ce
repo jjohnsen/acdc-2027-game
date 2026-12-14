@@ -2,18 +2,69 @@
 
 <script>
     import { inject, RpgClientEngine, SceneMap } from '@rpgjs/client'
-    import { mount } from 'canvasengine'
+    import { effect, mount } from 'canvasengine'
+    import { Graphics } from 'pixi.js'
 
     const engine = inject(RpgClientEngine)
+    let activeMapId
+    let resetOverlay
+    effect(() => {
+        const mapId = engine.scene.data()?.id
+        if (!mapId || mapId === activeMapId) return
+        activeMapId = mapId
+        resetOverlay?.()
+    })
     mount((element) => {
-        element.props.context.viewport.setZoom(2, true)
+        const viewport = element.props.context.viewport
+        viewport.setZoom(2, true)
+        const socket = engine.socket
+        const overlay = new Graphics()
+        overlay.eventMode = 'none'
+        overlay.zIndex = 999
+        viewport.addChild(overlay)
+        let mode = 0
+        let geometry
+        resetOverlay = () => {
+            overlay.clear()
+            geometry = undefined
+            mode = 0
+        }
+        const draw = () => {
+            overlay.clear()
+            if (mode & 2) {
+                for (const [x, y, width, height] of geometry.blocks) {
+                    overlay.rect(x, y, width, height)
+                }
+                overlay.fill({ color: 0xff243c, alpha: 0.45 }).stroke({ color: 0xb61024, width: 0.5 })
+            }
+            if (mode & 1) {
+                for (const [x, y] of geometry.markers) {
+                    overlay.rect(x - 4, y - 1, 8, 2).rect(x - 1, y - 4, 2, 8)
+                }
+                overlay.fill(0x33ffff).stroke({ color: 0x062934, width: 0.5 })
+            }
+        }
+        const receiveOverlay = data => {
+            if (!mode) return
+            geometry = data
+            draw()
+        }
+        socket.on('map-overlay', receiveOverlay)
         const onKeyDown = (event) => {
-            if (event.code !== 'KeyC' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+            if (!['KeyC', 'KeyM'].includes(event.code) || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
             if (event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return
             if (!engine.scene.currentPlayer()) return
-            engine.processAction('cycle-sprite')
+            if (event.code === 'KeyC') return engine.processAction('cycle-sprite')
+            mode = (mode + 1) % 4
+            if (geometry) draw()
+            else engine.processAction('map-overlay')
         }
         window.addEventListener('keydown', onKeyDown)
-        return () => window.removeEventListener('keydown', onKeyDown)
+        return () => {
+            resetOverlay = undefined
+            window.removeEventListener('keydown', onKeyDown)
+            socket.off('map-overlay', receiveOverlay)
+            overlay.destroy()
+        }
     })
 </script>

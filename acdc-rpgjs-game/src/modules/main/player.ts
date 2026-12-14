@@ -134,6 +134,16 @@ export const player: RpgPlayerHooks = {
     // Handle player input on the server.
     // https://v5.rpgjs.dev/hooks/server-player-hooks
     onInput(player, { action }) {
+        if (action === 'map-overlay') {
+            const data = player.getCurrentMap()?.data()
+            if (!data) return
+            player.emit('map-overlay', {
+                markers: Object.values<{ x: number, y: number }>(data.positions ?? {}).map(({ x, y }) => [x, y]),
+                blocks: (data.hitboxes ?? []).filter(box => box.z === 0)
+                    .map(({ x, y, width, height }) => [x, y, width, height])
+            })
+            return
+        }
         if (action === 'escape') {
             player.callMainMenu()
         }
