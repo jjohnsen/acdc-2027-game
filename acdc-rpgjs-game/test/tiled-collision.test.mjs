@@ -327,7 +327,7 @@ test('Cloud Marketplace links both maps and keeps the counter, shelves and exits
     let trial = ''
     return {
       cloudTrial: Object.assign(() => trial, { set(value) { trial = value } }),
-      playSound() {}, showText(text) { this.text = text },
+      playSound() {}, showText(text) { this.text = text; (this.messages ??= []).push(text) },
       showChoices(_, choices) { return choices.find(c => c.value === this.answer) },
       async face(name, direction) {
         const { x, y, event: action } = event(name)
@@ -341,7 +341,7 @@ test('Cloud Marketplace links both maps and keeps the counter, shelves and exits
   const first = shopper()
   const second = shopper()
   await first.face('MartCounter', 'left')
-  assert.match(first.text, /Cloud Marketplace/)
+  assert.match(first.messages[0], /Cloud Marketplace/)
   await first.face('StorageShelf', 'right')
   assert.equal(first.cloudTrial(), '')
   first.answer = 'try'

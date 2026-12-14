@@ -1,4 +1,5 @@
 import type { RpgPlayer } from '@rpgjs/server'
+import { applyProgress, progressStore } from './player-progress'
 
 export const starters = [
     {
@@ -44,7 +45,17 @@ export async function chooseStarter(player: RpgPlayer, starter: Starter) {
     )
     if (choice?.value !== 'yes' || player.starter()) return
 
-    player.starter.set(starter.name)
+    const store = progressStore(player)
+    if (store) {
+        const progress = await store.selectStarter(starter.name)
+        applyProgress(player, progress)
+        if (progress.starter !== starter.name) {
+            await player.showText(`Your partner is ${progress.starter}. Leave this one for another Challenger!`)
+            return
+        }
+    } else {
+        player.starter.set(starter.name)
+    }
     await player.showText(`${starter.name} is your partner now! That's one teammate who won't miss stand-up.`, { speaker: 'Professor Oak' })
     await player.showText(starter.reaction, { speaker: 'Rival Challenger' })
 }

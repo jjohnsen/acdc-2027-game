@@ -11,12 +11,15 @@ import { configureSessionManagement } from './sessions'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
 import type { CloudTrial } from './marketplace'
+import { isCodexUnlocked, oaksDeployment, type OaksDeploymentStage } from './quests/oaks-deployment'
+import { applyProgress, progressStore } from './player-progress'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
 declare module '@rpgjs/server' {
     interface RpgPlayer {
         starter: RpgWritableSignal<StarterName | ''>
+        oaksDeployment: RpgWritableSignal<OaksDeploymentStage>
         cloudTrial: RpgWritableSignal<CloudTrial | ''>
         role: RpgWritableSignal<Role | ''>
         teamId: RpgWritableSignal<string>
@@ -31,6 +34,11 @@ export const player: RpgPlayerHooks = {
     // account and team information in the player savegame.
     // https://v5.rpgjs.dev/hooks/server-player-hooks
     props: {
+        oaksDeployment: {
+            $default: oaksDeployment.stages[0],
+            $syncWithClient: false,
+            $permanent: true
+        },
         cloudTrial: {
             $default: '',
             $syncWithClient: false,
@@ -66,7 +74,7 @@ export const player: RpgPlayerHooks = {
     // Initialize account properties after authentication.
     // Called for each room connection, including map transfers.
     // https://v5.rpgjs.dev/advanced/auth
-    onAuthSuccess(player, auth) {
+    async onAuthSuccess(player, auth) {
         const account = getAccount(player.id)
 
         if (!account) {
@@ -74,6 +82,15 @@ export const player: RpgPlayerHooks = {
         }
 
         const team = getTeam(account.teamId)
+
+        const store = progressStore(player)
+        if (store) {
+            let progress = await store.read()
+            if (!progress.starter && player.starter()) {
+                progress = await store.selectStarter(player.starter() as StarterName)
+            }
+            applyProgress(player, progress)
+        }
 
         player.name = account.name
         player.role.set(account.role)
@@ -140,7 +157,7 @@ export const player: RpgPlayerHooks = {
 
     // Handle player input on the server.
     // https://v5.rpgjs.dev/hooks/server-player-hooks
-    onInput(player, { action }) {
+    async onInput(player, { action }) {
         if (action === 'map-overlay') {
             const data = player.getCurrentMap()?.data()
             if (!data) return
@@ -152,7 +169,19 @@ export const player: RpgPlayerHooks = {
             return
         }
         if (action === 'escape') {
-            player.callMainMenu()
+            const store = progressStore(player)
+            if (store) applyProgress(player, await store.read())
+            player.callMainMenu({
+                entries: isCodexUnlocked(player.oaksDeployment()) ? [{
+                    id: 'acdc-codex',
+                    label: 'ACDC Codex',
+                    before: 'exit',
+                    panel: {
+                        title: 'ACDC Codex',
+                        list: [{ id: 'starter', title: player.starter(), subtitle: 'Starter Pokémon' }]
+                    }
+                }] : []
+            })
         }
         if (action === 'cycle-sprite') {
             const currentIndex = playerSprites.indexOf(String(player.graphics()[0]))

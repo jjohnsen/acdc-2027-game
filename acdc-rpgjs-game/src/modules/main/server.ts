@@ -6,6 +6,14 @@ import { getAccount } from "./accounts";
 import { registerSessionServer } from './sessions';
 import { chooseStarter, oakGreeting, starters } from './starters';
 import { marketplaceEvents } from './marketplace';
+import { onOakAction } from './quests/oaks-deployment';
+import { registerProgressServer } from './player-progress';
+
+const oak = TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s', 'Professor Oak', oakGreeting)
+const oakGreetingAction = oak.event.onAction
+oak.event.onAction = async function (player, input) {
+  if (!await onOakAction(player)) await oakGreetingAction?.call(this, player, input)
+}
 
 export default defineModule<RpgServer>({
   engine: {
@@ -25,6 +33,7 @@ export default defineModule<RpgServer>({
 
       // Link this room to its server and reject reconnects during session deletion.
       registerSessionServer(server, playerId);
+      registerProgressServer(server);
 
       // TODO: Enforce one active session per player across all rooms.
       // Current implementation only enforces exclusivity within a room.
@@ -130,7 +139,7 @@ export default defineModule<RpgServer>({
         ...['LabExit5', 'LabExit6', 'LabExit7'].map(name =>
           Warp(name, 'pallet-town', { x: 354, y: 870 })),
 
-        TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s', 'Professor Oak', oakGreeting),
+        oak,
 
         TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero', 'Rival Challenger',
           [

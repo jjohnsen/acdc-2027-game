@@ -5,6 +5,7 @@ import {
 import ServerModule from "../server";
 
 export { RpgServerDurableObject };
+export { PlayerProgressObject } from './player-progress';
 
 interface Env extends Record<string, unknown> {
     RPGJS_ROOMS: DurableObjectNamespace;

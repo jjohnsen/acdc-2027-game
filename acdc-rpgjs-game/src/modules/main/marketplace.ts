@@ -1,6 +1,7 @@
 import { Direction } from '@rpgjs/common'
 import type { RpgPlayer } from '@rpgjs/server'
 import { facingOnly, Inspect, TiledNpc, WalkingNpc, Warp } from './event'
+import { onMartClerkAction } from './quests/oaks-deployment'
 
 const offers = [
     {
@@ -32,6 +33,7 @@ async function welcome(player: RpgPlayer) {
         ? `Try ${trial} at the terminal above me or swap it at the middle shelf.`
         : 'Face the middle shelf from the left to pick a free trial. Test it at the terminal just above this counter.'
     await player.showText('Poké Mart — The Cloud Marketplace\n' + tip, { speaker })
+    await onMartClerkAction(player)
 }
 
 async function runDemo(player: RpgPlayer) {
@@ -45,6 +47,10 @@ export function marketplaceEvents() {
     clerk.event.onInit = function () {
         this.setGraphic('ulrikke')
         this.changeDirection(Direction.Right)
+    }
+    clerk.event.onAction = async function (player) {
+        player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+        await onMartClerkAction(player)
     }
     return [
         ...[3, 4, 5].map(x => Warp('MartExit' + x, 'viridian-city', { x: 578, y: 326 })),

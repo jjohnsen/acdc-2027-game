@@ -140,4 +140,7 @@ Authentication runs again for each room connection. A successful map transfer is
 
 [Authentication lifecycle](https://v5.rpgjs.dev/advanced/auth?utm_source=chatgpt.com) · [Player hooks](https://v5.rpgjs.dev/hooks/server-player-hooks?utm_source=chatgpt.com)
 
-This reflects our current implementation. Persistent player saving is not yet implemented.
+Starter selection and Oak's Deployment Package progress are stored per account in
+the `PLAYER_PROGRESS` Durable Object. Apply Wrangler migrations when deploying.
+Other player state is not yet covered by account persistence. The browser-only
+standalone entry does not provide this storage and cannot start the quest.
