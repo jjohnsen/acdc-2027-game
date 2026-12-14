@@ -55,9 +55,11 @@ test('each ball gives two challengers independent choices and ordered reactions'
     }
 })
 
-test('Pallet Town Professor Oak changes dialogue after choosing a starter', async () => {
+test('Pallet Town Professor Oak changes dialogue after choosing a starter and collecting the package', async () => {
     const oak = palletTown.events.find(entry => entry.id === 'LOCALID_PALLET_PROF_OAK')
     const player = challenger('Yes')
+    const variables = new Map()
+    player.getVariable = key => variables.get(key)
     player.playSound = () => {}
 
     await oak.event.onAction.call({}, player)
@@ -67,4 +69,8 @@ test('Pallet Town Professor Oak changes dialogue after choosing a starter', asyn
     await oak.event.onAction.call({}, player)
     assert.match(player.dialogue.at(-1).message, /Bulbasaur/)
     assert.match(player.dialogue.at(-1).message, /Viridian City/)
+
+    variables.set('quest:oaks-deployment', 'collected')
+    await oak.event.onAction.call({}, player)
+    assert.match(player.dialogue.at(-1).message, /inside the lab/i)
 })

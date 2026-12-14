@@ -1,4 +1,6 @@
 import { Sign, TiledNpc, WalkingNpc, Warp } from '../event'
+import { getQuestStage } from '../player-progress'
+import { oaksDeployment } from '../quests/oaks-deployment'
 
 export const palletTown = {
     id: 'pallet-town',
@@ -14,6 +16,9 @@ export const palletTown = {
             ]),
 
         TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Professor Oak', player => {
+            if (getQuestStage(player, oaksDeployment.id) === 'collected') {
+                return "Ah, you've got my deployment package! Meet me inside the lab so we can unblock the pipeline."
+            }
             const partner = player.starter()
             return partner
                 ? `You and ${partner} are all set! Head north along Route 1 toward Viridian City.`
