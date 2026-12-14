@@ -1,7 +1,7 @@
 import { Direction } from '@rpgjs/common'
 import type { RpgPlayer } from '@rpgjs/server'
-import { facingOnly, Inspect, TiledNpc, WalkingNpc, Warp } from './event'
-import { onMartClerkAction } from './quests/oaks-deployment'
+import { facingOnly, Inspect, TiledNpc, WalkingNpc, Warp } from '../event'
+import { onMartClerkAction } from '../quests/oaks-deployment'
 
 const offers = [
     {
@@ -77,4 +77,9 @@ export function marketplaceEvents() {
         WalkingNpc('MartShopper', 'female', 'Shopper',
             'I use Cloud Storage for my backups. My last backup used to be a sticky note.', 'y')
     ].map(facingOnly)
+}
+
+export const viridianCityMart = {
+    id: 'viridian-city-mart',
+    events: marketplaceEvents()
 }
