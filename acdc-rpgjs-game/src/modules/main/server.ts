@@ -1,7 +1,7 @@
 import { defineModule } from "@rpgjs/common";
 import { RpgServer } from "@rpgjs/server";
 import { player } from './player'
-import { Npc, Sign, TiledNpc, WalkingNpc } from "./event";
+import { facingOnly, Inspect, Npc, Sign, TiledNpc, WalkingNpc, Warp } from "./event";
 import { getAccount } from "./accounts";
 import { registerSessionServer } from './sessions';
 
@@ -53,6 +53,7 @@ export default defineModule<RpgServer>({
         TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', 'New in town? Read the signs to find your way around.'),
         TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'I come down here to watch the waves. The road north is much busier.'),
         TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Hello there! Route 1 starts just north of town. Be careful in the tall grass.'),
+        Warp('MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB', 'oaks-lab', { x: 98, y: 178 }),
         Sign('OaksLabSign', "Professor Oak's Pokemon Research Lab"),
         Sign('PlayersHouseSign', 'Your house'),
         Sign('RivalsHouseSign', "Your rival's house"),
@@ -64,6 +65,27 @@ export default defineModule<RpgServer>({
           'See those ledges? I take the long way around them on my way north!', 'x'),
         Sign('TrainerTips', 'Trainer Tips: Visit Professor Oak before heading north to Route 1.')
       ]
+    },
+    {
+      id: 'oaks-lab',
+      events: [
+        ...['LabExit5', 'LabExit6', 'LabExit7'].map(name => Warp(name, 'pallet-town', { x: 354, y: 870 })),
+        TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s',
+          'Professor Oak: Welcome to my lab! Take a look at the three Poké Balls on the table.'),
+        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero', 'I’ve been here all morning and I still can’t decide which one I like best.'),
+        TiledNpc('Aide1', 'jaj', 'I study Pokémon habitats. These shelves hold field notes from all over Kanto.'),
+        TiledNpc('Aide2', 'female', 'Our latest sightings came from Route 1, just north of town.'),
+        WalkingNpc('Aide3', 'ulrikke', 'Lab aide', 'Professor Oak is putting together a guide to every Pokémon in Kanto.', 'y'),
+        Inspect('LOCALID_BULBASAUR_BALL', 'Bulbasaur • Grass / Poison. A seed grows on its back from birth.'),
+        Inspect('LOCALID_SQUIRTLE_BALL', 'Squirtle • Water. Its round shell helps it glide through water.'),
+        Inspect('LOCALID_CHARMANDER_BALL', 'Charmander • Fire. Its tail flame flickers with its mood.'),
+        ...['LOCALID_POKEDEX_1', 'LOCALID_POKEDEX_2'].map(name =>
+          Inspect(name, 'A brand-new Pokédex. Its first page is still blank.')),
+        ...['Computer1', 'Computer2'].map(name =>
+          Inspect(name, 'Inbox • Pokémon League. Trainer registration is now open at the Indigo Plateau.')),
+        Inspect('LeftSign', 'Lab notes • Press Escape to open the menu.'),
+        Inspect('RightSign', 'Field notes • Record where and when you spot each Pokémon.')
+      ].map(facingOnly)
     },
     {
       id: 'simplemap',

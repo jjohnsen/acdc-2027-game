@@ -11,15 +11,15 @@ class CollisionTestMap extends RpgCommonMap {
   events = signal({})
 }
 
-function parsePalletTown() {
+function parseMap(id) {
   const parse = name => new TiledParser(readFileSync(new URL('../src/tiled/' + name, import.meta.url), 'utf8'))
-  const parsedMap = parse('pallet-town.tmx').parseMap()
+  const parsedMap = parse(id + '.tmx').parseMap()
   for (const ref of parsedMap.tilesets) Object.assign(ref, parse(ref.source).parseTileset())
   return parsedMap
 }
 
 test('Pallet Town connects to Route 1 and blocks the shore and forest borders', async t => {
-  const parsedMap = parsePalletTown()
+  const parsedMap = parseMap('pallet-town')
   assert.equal(parsedMap.layers.some(layer => layer.name === 'Collision'), false)
   const foreground = parsedMap.layers.find(layer => layer.name === 'Foreground')
   const details = parsedMap.layers.find(layer => layer.name === 'Details')
@@ -94,6 +94,7 @@ test('Pallet Town connects to Route 1 and blocks the shore and forest borders', 
       box.y === y * parsedMap.tileheight), `Water at (${x}, ${y}) must block ground-level movement`)
   }
   const spawn = data.positions.start
+  assert.deepEqual(data.positions.LabReturn, { x: 354, y: 870 })
   assert.deepEqual(spawn, { x: 272, y: townY + 144 }, 'The named start must stay at the same place in town')
   // Walk the exported ground hitboxes from the town spawn through the two-tile opening.
   const { width, height, tilewidth, tileheight } = parsedMap
@@ -148,7 +149,7 @@ test('Route 1 NPCs walk on clear tiles and face the player for dialogue', async 
   const { tsImport } = await import('tsx/esm/api')
   const { default: server } = await tsImport('../src/modules/main/server.ts', import.meta.url)
   const { RpgEvent, Move } = await import('@rpgjs/server')
-  const parsedMap = parsePalletTown()
+  const parsedMap = parseMap('pallet-town')
   const data = { ...server.maps.find(map => map.id === 'pallet-town'), parsedMap }
   const hooks = provideTiledMap().find(p => p.meta.server).useValue.server.map
   await hooks.onBeforeUpdate(data, { getPlayers: () => [] })
@@ -182,5 +183,41 @@ test('Route 1 NPCs walk on clear tiles and face the player for dialogue', async 
     assert.ok(dialogue.text)
     assert.equal(dialogue.options.speaker, speaker)
     assert.equal(dialogue.options.talkWith, npc)
+  }
+})
+
+test('Oak’s Lab keeps the central aisle, entry and three exits clear', async () => {
+  const parsedMap = parseMap('oaks-lab')
+  const data = { id: 'oaks-lab', parsedMap }
+  const room = { getPlayers: () => [] }
+  const hooks = provideTiledMap().find(p => p.meta.server).useValue.server.map
+  await hooks.onBeforeUpdate(data, room)
+  hooks.onPhysicsInit(room, { mapData: data })
+
+  const blocked = new Set(data.hitboxes.filter(box => box.z === 0)
+    .map(box => box.y / 16 * parsedMap.width + box.x / 16))
+  assert.equal(blocked.size, 60)
+  const foreground = parsedMap.layers.find(layer => layer.name === 'Foreground')
+  const [atlas] = parsedMap.tilesets
+  const tops = [
+    [1, 3], [2, 3], // generator
+    ...[0, 1, 2, 3, 4, 8, 9, 10, 11, 12].map(x => [x, 7]), // shelves
+    [0, 11], [12, 11] // plants
+  ]
+  for (const [x, y] of tops) {
+    const index = y * parsedMap.width + x
+    const tile = atlas.tiles.find(tile => tile.id === foreground.data[index] - atlas.firstgid)
+    assert.equal(tile?.properties?.z, 1, `Top at (${x}, ${y}) must draw above the hero`)
+    assert.ok(!blocked.has(index), 'The hero can walk behind the top')
+    assert.ok(blocked.has(index + parsedMap.width), 'The base must remain solid')
+  }
+  assert.deepEqual(data.positions.start, { x: 98, y: 178 })
+  for (const x of [5, 6, 7]) {
+    assert.deepEqual(data.positions['LabExit' + x], { x: x * 16 + 2, y: 194 })
+    for (let y = 5; y <= 12; y++) assert.ok(!blocked.has(y * parsedMap.width + x))
+  }
+  for (const x of [8, 9, 10]) {
+    assert.ok(blocked.has(4 * parsedMap.width + x), 'Starter table must block movement')
+    assert.ok(!blocked.has(5 * parsedMap.width + x), 'Each ball must be approachable')
   }
 })

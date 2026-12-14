@@ -61,3 +61,54 @@ export function Sign(name: string, text: string) {
 
     return { id: name, event, hitbox: { width: 12, height: 12 } }
 }
+
+// Pass coordinates so the first room snapshot already has the destination
+// position. Resolving a named spawn later can leave the camera at the old one.
+const transferring = new WeakSet<RpgPlayer>()
+
+export function Warp(name: string, map: string, spawn: { x: number, y: number }) {
+    const event: EventDefinition = {
+        name,
+        onInit() {
+            // Keep the trigger anchored even where it overlaps the solid doorway.
+            this.through = true
+        },
+        async onPlayerTouch(player) {
+            // A player can touch two neighboring exit markers in one step.
+            if (transferring.has(player)) return
+            transferring.add(player)
+            try {
+                await player.changeMap(map, spawn)
+            } finally {
+                transferring.delete(player)
+            }
+        }
+    }
+    return { id: name, event, hitbox: { width: 12, height: 12 } }
+}
+
+export function Inspect(name: string, text: string) {
+    const sign = Sign(name, text)
+    // The furniture tile already blocks movement.
+    sign.event.onInit = function () { this.through = true }
+    return sign
+}
+
+// RPGJS sends each action to all nearby events. In the lab, adjacent objects
+// and NPCs can be only one tile apart, so limit actions to the cell ahead.
+export function facingOnly<T extends { event: EventDefinition }>(marker: T): T {
+    const action = marker.event.onAction
+    if (!action) return marker
+    marker.event.onAction = function (player, input) {
+        const dx = this.x() - player.x()
+        const dy = this.y() - player.y()
+        const direction = player.getDirection()
+        const vertical = direction === 'up' || direction === 'down'
+        const offset = vertical ? dx : dy
+        const distance = (vertical ? dy : dx) * (direction === 'up' || direction === 'left' ? -1 : 1)
+        if (offset > -8 && offset <= 8 && distance > 0 && distance < 24) {
+            return action.call(this, player, input)
+        }
+    }
+    return marker
+}
