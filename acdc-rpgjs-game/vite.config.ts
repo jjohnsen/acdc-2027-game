@@ -3,6 +3,7 @@ import { rpgjs, tiledMapFolderPlugin } from "@rpgjs/vite";
 import serverModule from "./src/server";
 
 export default defineConfig({
+  server: { port: 5173, strictPort: true },
   plugins: [
     tiledMapFolderPlugin({
       sourceFolder: "./src/tiled",

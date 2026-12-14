@@ -1,3 +1,18 @@
+# Shared local preview
+
+- For browser checks, run `node dev.mjs status` from the repo root in the
+  host environment. If sandbox networking hides listeners, retry on the host.
+  Treat `unverified` and `occupied` as reasons to investigate before starting.
+- Reuse the running preview. Check for custom Vite ports in existing terminals.
+  Avoid starting services for tests that run offline. Respect requests to
+  leave servers stopped.
+- When a live check needs missing services, run `node dev.mjs` in a foreground
+  terminal. Use `node dev.mjs maps` for live map editing. Avoid parallel
+  launchers, fallback ports and `--bypass-lock`.
+- When done, Ctrl+C your own launcher and recheck status. Leave pre-existing
+  services running unless the user asks to stop them. Report any service
+  intentionally left running and its URL.
+
 # Map Making
 
 - Read [`acdc-map-studio/AGENTS.md`](acdc-map-studio/AGENTS.md) for the full map workflow and RPGJS conventions.

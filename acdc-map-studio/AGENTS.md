@@ -24,7 +24,9 @@ an MCP edit. If the tool is missing, check the local MCP config and built
 server entry point. In Codex CLI or the IDE, project config loads in a trusted
 project. Restart the client after updating its MCP config.
 
-Reuse running processes. Otherwise start these in separate terminals, in order.
+Follow the [shared preview workflow](../AGENTS.md#shared-local-preview).
+From the repo root, `node dev.mjs maps` starts missing services in order.
+For troubleshooting, these are the individual commands it runs.
 
 | Folder | Command | Ready when |
 | --- | --- | --- |

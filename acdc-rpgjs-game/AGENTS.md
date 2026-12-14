@@ -44,9 +44,8 @@ is in the fourth row, which is why the current `loadRadius` is 3.
 
 ## Local preview
 
-Check existing worker and Vite processes before starting another preview.
-Track the processes you launch so you can stop them separately from the
-user's servers.
+Follow the [shared preview workflow](../AGENTS.md#shared-local-preview).
+Run `node dev.mjs status` from the repo root before any browser checks.
 
 Run `npm run build` from this directory after changing client code or public
 assets when testing via Wrangler at [localhost:8787](http://localhost:8787/).

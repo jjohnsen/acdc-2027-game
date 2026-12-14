@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { claimWatcher } from './watcher.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdtempSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -246,6 +247,10 @@ if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
     }
   }
   if (watching) {
+    if (!claimWatcher()) {
+      console.log('[maps] A watcher is already running for this checkout.')
+      process.exit(0)
+    }
     console.log('[maps] Watching maps, tilesets, assets and maps.config.json')
     watchMaps(studio, run)
   } else run()
