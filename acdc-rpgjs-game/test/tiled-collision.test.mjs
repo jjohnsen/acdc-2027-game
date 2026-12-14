@@ -196,7 +196,7 @@ test('Oak’s Lab keeps the central aisle, entry and three exits clear', async (
 
   const blocked = new Set(data.hitboxes.filter(box => box.z === 0)
     .map(box => box.y / 16 * parsedMap.width + box.x / 16))
-  assert.equal(blocked.size, 60)
+  assert.equal(blocked.size, 57)
   const foreground = parsedMap.layers.find(layer => layer.name === 'Foreground')
   const [atlas] = parsedMap.tilesets
   const tops = [
@@ -213,8 +213,8 @@ test('Oak’s Lab keeps the central aisle, entry and three exits clear', async (
   }
   assert.deepEqual(data.positions.start, { x: 98, y: 178 })
   for (const x of [5, 6, 7]) {
-    assert.deepEqual(data.positions['LabExit' + x], { x: x * 16 + 2, y: 194 })
-    for (let y = 5; y <= 12; y++) assert.ok(!blocked.has(y * parsedMap.width + x))
+    assert.deepEqual(data.positions['LabExit' + x], { x: x * 16 + 2, y: 214 })
+    for (let y = 5; y <= 13; y++) assert.ok(!blocked.has(y * parsedMap.width + x))
   }
   for (const x of [8, 9, 10]) {
     assert.ok(blocked.has(4 * parsedMap.width + x), 'Starter table must block movement')

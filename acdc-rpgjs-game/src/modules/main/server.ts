@@ -4,6 +4,7 @@ import { player } from './player'
 import { facingOnly, Inspect, Npc, Sign, TiledNpc, WalkingNpc, Warp } from "./event";
 import { getAccount } from "./accounts";
 import { registerSessionServer } from './sessions';
+import { chooseStarter, oakGreeting, starters } from './starters';
 
 export default defineModule<RpgServer>({
   engine: {
@@ -100,8 +101,7 @@ export default defineModule<RpgServer>({
         ...['LabExit5', 'LabExit6', 'LabExit7'].map(name =>
           Warp(name, 'pallet-town', { x: 354, y: 870 })),
 
-        TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s', 'Professor Oak',
-          "Welcome to ACDC, challenger! Three days of building, bugs and brilliant ideas await. First, choose your starter Pokémon!"),
+        TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s', 'Professor Oak', oakGreeting),
 
         TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero', 'Rival Challenger',
           [
@@ -127,14 +127,8 @@ export default defineModule<RpgServer>({
         WalkingNpc('Aide3', 'ulrikke', 'Lab aide',
           "Professor Oak is researching a mysterious phenomenon called AI Slop. Early results are concerning.", 'y'),
 
-        Inspect('LOCALID_BULBASAUR_BALL',
-          "BULBASAUR • GRASS / POISON\nStable. Reliable. Legacy-friendly. A solid choice for enterprise architecture."),
-
-        Inspect('LOCALID_SQUIRTLE_BALL',
-          "SQUIRTLE • WATER\nSecurity first. Firewall always. Has never exposed an API without authentication."),
-
-        Inspect('LOCALID_CHARMANDER_BALL',
-          "CHARMANDER • FIRE\nMoves fast. Breaks production. Its tail flame burns brighter during critical incidents."),
+        ...starters.map(starter => Inspect(`LOCALID_${starter.name.toUpperCase()}_BALL`,
+          player => chooseStarter(player, starter))),
 
         ...['LOCALID_POKEDEX_1', 'LOCALID_POKEDEX_2'].map(name =>
           Inspect(name,

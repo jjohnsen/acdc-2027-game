@@ -8,6 +8,23 @@ import PlayerLabel from './components/player-label.ce'
 import './components/organizer-hud.css'
 import './components/field-dialog.css'
 
+if (typeof window !== 'undefined') {
+    const navigateChoices = (event: KeyboardEvent) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        if (!document.querySelector('.rpg-ui-dialog-layer[data-closing="false"] .rpg-ui-dialog-choices > :nth-child(2):last-child')) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        if (event.repeat) return
+        const key = event.key === 'ArrowLeft' ? 'ArrowUp' : 'ArrowDown'
+        const keyCode = key === 'ArrowUp' ? 38 : 40
+        const options = { key, code: key, keyCode, bubbles: true, cancelable: true }
+        document.dispatchEvent(new KeyboardEvent('keydown', options))
+        window.setTimeout(() => document.dispatchEvent(new KeyboardEvent('keyup', options)), 90)
+    }
+    window.addEventListener('keydown', navigateChoices, true)
+    import.meta.hot?.dispose(() => window.removeEventListener('keydown', navigateChoices, true))
+}
+
 export default defineModule<RpgClient>({
     sceneMap: { component: MapScene },
     sprite: {

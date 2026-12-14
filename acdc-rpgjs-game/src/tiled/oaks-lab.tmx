@@ -80,21 +80,21 @@
   <object id="14" name="RightSign" type="Sign" x="114" y="18">
    <point/>
   </object>
-  <object id="15" name="LabExit6" type="Warp" x="98" y="194">
+  <object id="15" name="LabExit6" type="Warp" x="98" y="214">
    <properties>
     <property name="dest_map" value="pallet-town"/>
     <property name="dest_warp_id" value="LabReturn"/>
    </properties>
    <point/>
   </object>
-  <object id="16" name="LabExit7" type="Warp" x="114" y="194">
+  <object id="16" name="LabExit7" type="Warp" x="114" y="214">
    <properties>
     <property name="dest_map" value="pallet-town"/>
     <property name="dest_warp_id" value="LabReturn"/>
    </properties>
    <point/>
   </object>
-  <object id="17" name="LabExit5" type="Warp" x="82" y="194">
+  <object id="17" name="LabExit5" type="Warp" x="82" y="214">
    <properties>
     <property name="dest_map" value="pallet-town"/>
     <property name="dest_warp_id" value="LabReturn"/>
@@ -138,7 +138,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,
 64,0,0,0,0,0,0,0,0,0,0,0,64,
-64,64,64,64,64,64,64,64,64,64,64,64,64
+64,64,64,64,64,0,0,0,64,64,64,64,64
 </data>
  </layer>
 </map>

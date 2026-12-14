@@ -9,11 +9,13 @@ import { getAccount, type Role } from './accounts'
 import { getTeam } from './teams'
 import { configureSessionManagement } from './sessions'
 import { playerSprites } from './sprites'
+import { oakGreeting, type StarterName } from './starters'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
 declare module '@rpgjs/server' {
     interface RpgPlayer {
+        starter: RpgWritableSignal<StarterName | ''>
         role: RpgWritableSignal<Role | ''>
         teamId: RpgWritableSignal<string>
         teamName: RpgWritableSignal<string>
@@ -27,6 +29,11 @@ export const player: RpgPlayerHooks = {
     // account and team information in the player savegame.
     // https://v5.rpgjs.dev/hooks/server-player-hooks
     props: {
+        starter: {
+            $default: '',
+            $syncWithClient: false,
+            $permanent: true
+        },
         role: {
             $default: '',
             $syncWithClient: true,
@@ -114,6 +121,10 @@ export const player: RpgPlayerHooks = {
                 }
             ), id: 'acdc:player-label' }
         ])
+
+        if (map.id === 'oaks-lab' && !player.starter()) {
+            void player.showText(oakGreeting(player), { speaker: 'Professor Oak' })
+        }
     },
 
     onLeaveMap(player, map) {

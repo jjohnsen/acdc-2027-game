@@ -9,23 +9,26 @@ function randomText(text: string | string[]): string {
     return Array.isArray(text) ? text[Math.floor(Math.random() * text.length)] ?? '' : text
 }
 
-export function Npc(graphic = 'female', text: string | string[] = 'Hello World !', speaker?: string): EventDefinition {
+type NpcText = string | string[] | ((player: RpgPlayer) => string)
+
+export function Npc(graphic = 'female', text: NpcText = 'Hello World !', speaker?: string): EventDefinition {
     return {
         onInit() {
             this.setGraphic(graphic)
         },
         async onAction(player) {
+            const message = typeof text === 'function' ? text(player) : randomText(text)
             if (speaker !== undefined) {
                 player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-                await player.showText(randomText(text), { speaker, talkWith: this })
+                await player.showText(message, { speaker, talkWith: this })
             } else {
-                await showFieldText(player, randomText(text))
+                await showFieldText(player, message)
             }
         }
     }
 }
 
-export function TiledNpc(name: string, graphic: string, speaker: string | undefined = undefined, text: string | string[]) {
+export function TiledNpc(name: string, graphic: string, speaker: string | undefined = undefined, text: NpcText) {
     return {
         id: name,
         event: { ...Npc(graphic, text, speaker), name },
@@ -60,11 +63,15 @@ export function WalkingNpc(name: string, graphic: string, speaker: string, text:
     return { id: name, event, hitbox: { width: 12, height: 12 } }
 }
 
-export function Sign(name: string, text: string) {
+type FieldAction = string | ((player: RpgPlayer) => Promise<void>)
+
+export function Sign(name: string, text: FieldAction) {
     const event: EventDefinition = {
         name,
         async onAction(player) {
-            await showFieldText(player, text, true)
+            if (typeof text === 'string') return showFieldText(player, text, true)
+            player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+            await text(player)
         }
     }
 
@@ -96,7 +103,7 @@ export function Warp(name: string, map: string, spawn: { x: number, y: number })
     return { id: name, event, hitbox: { width: 12, height: 12 } }
 }
 
-export function Inspect(name: string, text: string) {
+export function Inspect(name: string, text: FieldAction) {
     const sign = Sign(name, text)
     // The furniture tile already blocks movement.
     sign.event.onInit = function () { this.through = true }
