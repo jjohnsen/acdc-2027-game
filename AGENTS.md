@@ -6,6 +6,9 @@
 - Run `npm --prefix acdc-map-studio run export` to validate and sync source assets into the game. Run `pnpm --dir acdc-rpgjs-game exec node --test test/tiled-collision.test.mjs` for Pallet Town collision and spawn coverage.
 - Register new map IDs and assets in `acdc-map-studio/maps.config.json`, `acdc-rpgjs-game/vite.config.ts`, and `acdc-rpgjs-game/src/modules/main/server.ts`.
 
+For spritesheets, character accounts, NPC graphics, and browser checks, see
+[`acdc-rpgjs-game/AGENTS.md`](acdc-rpgjs-game/AGENTS.md).
+
 ## Pallet Town Collision
 
 `Foreground Collision` is a red editor overlay at 50% opacity. Its 66 cells mirror the collidable cells in `Foreground`. Keep the two layers synchronized when changing blocking tiles. `Water Collision` uses the same setup for the 12 ocean tiles. The exporter swaps both overlays to a transparent tile in the same atlas.

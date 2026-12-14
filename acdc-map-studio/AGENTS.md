@@ -13,6 +13,11 @@ The exporter uses Tiled's native CLI and the game's CanvasEngine parser.
 On Windows it looks for `C:\Program Files\Tiled\tiled.exe`. Set `TILED_EXE`
 to override the executable path. Studio needs no separate npm install.
 
+Confirm the current session can call `tiled_get_capabilities` before planning
+an MCP edit. If the tool is missing, check the local MCP config and built
+server entry point. In Codex CLI or the IDE, project config loads in a trusted
+project. Restart the client after updating its MCP config.
+
 Reuse running processes. Otherwise start these in separate terminals, in order.
 
 | Folder | Command | Ready when |
@@ -47,6 +52,14 @@ For a one-off run use `npm run validate` (dry run) or `npm run export` (sync).
 After syncing, run `node --test test/tiled-collision.test.mjs` from the game
 folder to check Pallet Town's native hitboxes and spawn.
 
+When a collision change passes tests but fails in a running room, check the
+published map revision and exercise movement against the affected boundary.
+RPGJS's map view returns a visual packet without physics hitboxes.
+CanvasEngine caches tileset metadata by name, so the exporter adds a content
+hash to the TSX name. Keep that versioned name when publishing.
+For missing textures on port 8787, see the
+[game preview instructions](../acdc-rpgjs-game/AGENTS.md#local-preview).
+
 ## RPGJS map conventions
 
 Use finite orthogonal maps, top-level layers, external atlas TSJs and PNGs.
@@ -61,8 +74,24 @@ Zoom belongs to the game viewport. Use the following layer order.
 | Foreground | Tile | Canopies and other art above actors |
 
 Keep NPC, Warp, Trigger, Sign and Spawn markers as named points on Events.
-Mark destinations and IDs with custom properties. Markers need matching game
-logic for interactions.
+Mark destinations and IDs with custom properties. Use the exact point name
+in `TiledNpc` and `Sign` registrations in
+[`server.ts`](../acdc-rpgjs-game/src/modules/main/server.ts).
+Pallet Town's named `start` point is used on entry. When resizing, check the
+preview for cropped cells and moved point objects, then verify entry and
+nearby warps and interactions in the exported map.
+
+## Animated tiles
+
+Keep the base tile ID used on the map and set its animation in the external
+TSJ. In the current CanvasEngine renderer, lay the animation frames in
+consecutive atlas cells on one horizontal row. It advances through the atlas
+using the horizontal offset between the first two frames. Use free slots and
+keep neighboring tiles and existing frame IDs intact.
+
+After export, check the TSX frame list and watch the animation in the running
+game. A still Tiled preview verifies placement and texture, while the browser
+shows whether the frames play correctly.
 
 ## Tile collisions
 
@@ -86,6 +115,10 @@ and play-test both sides of a boundary.
 `Water Collision` uses the same overlay tile and ground-height setting for
 the 12 ocean tiles in southern Pallet Town.
 `Forest Collision` blocks the wooded strips to the west and east of town.
+When comparing with the optional FireRed reference, check both the static
+collision bits and elevation or terrain behavior. In FireRed, the elevation
+of the 12 ocean tiles stops ordinary walking. Compare RPGJS hitboxes at
+ground height against both rules.
 
 ## Add a map
 
