@@ -21,6 +21,37 @@ npm run dev
 Navigate to [localhost:5173](http://localhost:5173). You should see your game running. Edit a file in `src`, save it, and reload the page to see your changes.
 
 
+## Playwright dashboard
+
+Run the setup once in the Coder workspace terminal. On Ubuntu 24.04, install
+the libraries that provide `libasound.so.2` and `libgbm.so.1` if missing.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libasound2t64 libgbm1
+```
+
+Install the CLI and Chromium if you haven't already.
+
+```bash
+npm install -g @playwright/cli@latest
+playwright-cli install-browser chromium
+```
+
+For VS Code port forwarding, start the dashboard in a separate workspace
+terminal with both flags set as shown.
+
+```bash
+playwright-cli show --port=9223 --host 127.0.0.1
+```
+
+From `acdc-rpgjs-game`, `npm run playwright:show` runs this exact command.
+
+In VS Code, forward port `9223` in the **Ports** panel and open the forwarded
+address (usually [http://127.0.0.1:9223](http://127.0.0.1:9223)). The dashboard
+listens on the workspace loopback interface. Leave the terminal open while
+using it and press **Ctrl+C** to stop it.
+
 ## Production
 
 ### Build with NodeJS

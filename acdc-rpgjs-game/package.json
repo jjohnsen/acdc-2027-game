@@ -6,6 +6,7 @@
     "dev": "cross-env RPG_TYPE=mmorpg node --env-file=.dev.vars node_modules/vite/bin/vite.js",
     "build": "cross-env RPG_TYPE=mmorpg vite build",
     "worker": "wrangler dev --port 8787",
+    "playwright:show": "playwright-cli show --port=9223 --host 127.0.0.1",
     "deploy": "npm run build && wrangler deploy",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "publish:maps": "node --env-file=.env.publisher --import tsx src/entries/publish-maps.ts",

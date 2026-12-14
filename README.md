@@ -31,6 +31,13 @@ The launcher checks Wrangler on 8787 and Vite on 5173. If you chose another port
 terminal. An `unverified` result can mean the terminal cannot access the host
 network. Check again in the workspace terminal.
 
+### Playwright dashboard
+
+Follow the [one-time setup](acdc-rpgjs-game/readme.md#playwright-dashboard),
+then run `npm --prefix acdc-rpgjs-game run playwright:show` from the repository
+root in a separate terminal. In Coder, forward port `9223` in VS Code and open
+the forwarded address to view Playwright sessions.
+
 ## Maps
 
 Edit the `.tmj` maps, `.tsj` tilesets, and source images in `acdc-map-studio`. Commit map source changes together with the corresponding runtime exports in `acdc-rpgjs-game/src/tiled`.
@@ -39,4 +46,5 @@ The optional [FireRed reference checkout](https://github.com/pret/pokefirered) c
 
 ## Resources
 
-[Play Pokémon FireRed in your browser](https://pokepathtd.app/pokemon-firered-version)
+* [Play Pokémon FireRed in your browser](https://pokepathtd.app/pokemon-firered-version)
+* https://pkmnmap.com/Maps/FireRedLeafGreen/

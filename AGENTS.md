@@ -6,6 +6,9 @@
 - Reuse the running preview. Check for custom Vite ports in existing terminals.
   Avoid starting services for tests that run offline. Respect requests to
   leave servers stopped.
+- For live game checks, follow the [Playwright CLI workflow](acdc-rpgjs-game/AGENTS.md#playwright-cli).
+  Reuse the dashboard at `127.0.0.1:9223` if already running. For VS Code
+  port forwarding, always start it with `playwright-cli show --port=9223 --host 127.0.0.1`.
 - When a live check needs missing services, run `node dev.mjs` in a foreground
   terminal. Use `node dev.mjs maps` for live map editing. Avoid parallel
   launchers, fallback ports and `--bypass-lock`.

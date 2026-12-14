@@ -60,3 +60,35 @@ For player labels, keep name and team or role in the
 above the map. This lets house and tree tiles retain their normal layering
 over the character. Check the label while walking past a house using both a
 player with a team and a player with only a role.
+
+### Playwright CLI
+
+After checking [preview status](#local-preview), run Playwright in the Coder
+workspace. See the [setup instructions](readme.md#playwright-dashboard) if
+the CLI, Chromium or its Linux libraries are missing.
+
+1. For live viewing, check `http://127.0.0.1:9223` on the host and reuse the
+   Playwright dashboard. If the port is free, start it in a separate foreground
+   terminal using this exact command for VS Code port forwarding.
+
+   ```bash
+   playwright-cli show --port=9223 --host 127.0.0.1
+   ```
+
+   Keep both flags unchanged. The user can forward port 9223 in VS Code.
+2. Run `playwright-cli list` and choose an unused session name. The dashboard
+   displays sessions. Use CLI commands to control your own browser. Replace
+   the example URL with the active Vite URL if it differs.
+
+   ```bash
+   playwright-cli -s=acdc-test open http://localhost:5173 --browser=chromium
+   playwright-cli -s=acdc-test snapshot
+   playwright-cli -s=acdc-test screenshot --filename=/tmp/acdc-test.png
+   ```
+
+3. Use snapshot references for login controls and inspect screenshots for
+   the game canvas. Check the settled spawn before moving. Keep the same
+   session name for each command.
+4. Close only your session with `playwright-cli -s=acdc-test close`. Stop
+   the dashboard with **Ctrl+C** only if you started it and the user hasn't
+   asked to keep it running. Follow the shared preview cleanup instructions.
