@@ -50,13 +50,13 @@ export default defineModule<RpgServer>({
     {
       id: 'pallet-town',
       events: [
-        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female',
+        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', undefined,
           "Welcome to Pallet Town! Every legendary developer starts somewhere. Usually with Hello World."),
 
-        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj',
+        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'Fat Man',
           "I come here to watch the waves. It's peaceful. Unlike our production environment."),
 
-        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s',
+        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Professor Oak',
           "Hello, challenger! Welcome to ACDC! Visit my lab before heading north. Every developer needs a starter!"),
 
         Warp('MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB', 'oaks-lab', { x: 98, y: 178 }),

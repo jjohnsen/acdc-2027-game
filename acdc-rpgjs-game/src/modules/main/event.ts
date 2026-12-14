@@ -5,21 +5,26 @@ async function showFieldText(player: RpgPlayer, text: string, fullWidth = false)
     await player.showText(text, { fullWidth })
 }
 
-export function Npc(graphic = 'female', text = 'Hello World !'): EventDefinition {
+export function Npc(graphic = 'female', text = 'Hello World !', speaker?: string): EventDefinition {
     return {
         onInit() {
             this.setGraphic(graphic)
         },
         async onAction(player) {
-            await showFieldText(player, text)
+            if (speaker !== undefined) {
+                player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+                await player.showText(text, { speaker, talkWith: this })
+            } else {
+                await showFieldText(player, text)
+            }
         }
     }
 }
 
-export function TiledNpc(name: string, graphic: string, text: string) {
+export function TiledNpc(name: string, graphic: string, speaker: string | undefined = undefined, text: string) {
     return {
         id: name,
-        event: { ...Npc(graphic, text), name },
+        event: { ...Npc(graphic, text, speaker), name },
         hitbox: { width: 12, height: 12 }
     }
 }
