@@ -50,11 +50,15 @@ export default defineModule<RpgServer>({
     {
       id: 'pallet-town',
       events: [
-        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', undefined,
+        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', 'Town Guide',
           "Welcome to Pallet Town! Every legendary developer starts somewhere. Usually with Hello World."),
 
-        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'Fat Man',
-          "I come here to watch the waves. It's peaceful. Unlike our production environment."),
+        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'Veteran Developer',
+          [
+            "I come here to watch the waves. It's peaceful. Unlike our production environment.",
+            "Back in my day, we called it a cloud when the server room leaked.",
+            "I once deleted a production database. Now I enjoy hobbies with fewer permissions."
+          ]),
 
         TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Professor Oak',
           "Hello, challenger! Welcome to ACDC! Visit my lab before heading north. Every developer needs a starter!"),
@@ -80,7 +84,11 @@ export default defineModule<RpgServer>({
           "Welcome to Route 1! Need supplies? Visit our Poké Mart in Viridian City. We accept Poké Dollars, not Copilot Credits.", 'y'),
 
         WalkingNpc('LOCALID_ROUTE1_BOY', 'hero', 'Boy',
-          "See those ledges? You can't climb back up. Kind of like deploying directly to production.", 'x'),
+          [
+            "See those ledges? You can't climb back up. Kind of like deploying directly to production.",
+            "It works on my machine! Unfortunately, my machine is still back in Pallet Town.",
+            "I found a bug in the tall grass. My team says it's a feature."
+          ], 'x'),
 
         Sign('TrainerTips',
           "TRAINER TIPS\nVisit Professor Oak before heading north. Even the best developers need onboarding.")
@@ -92,17 +100,29 @@ export default defineModule<RpgServer>({
         ...['LabExit5', 'LabExit6', 'LabExit7'].map(name =>
           Warp(name, 'pallet-town', { x: 354, y: 870 })),
 
-        TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s',
+        TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s', 'Professor Oak',
           "Welcome to ACDC, challenger! Three days of building, bugs and brilliant ideas await. First, choose your starter Pokémon!"),
 
-        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero',
-          "Ha! My AI agent says my Pokémon is 37% better than yours. It also says tests are optional."),
+        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero', 'Rival Challenger',
+          [
+            "Ha! My AI says my Pokémon is 300% better than yours. It also says I have twelve Pokémon. I have one.",
+            "My architecture diagram has forty-seven boxes and a dragon. The judges will be too afraid to ask questions.",
+            "I'll beat you to the judges! As soon as my agent finishes arguing with my other agent about tabs."
+          ]),
 
-        TiledNpc('Aide1', 'security',
-          "Security tip: Never trust a stranger offering free API keys. Especially in tall grass."),
+        TiledNpc('Aide1', 'security', 'Security',
+          [
+            "Someone offered me free API keys in the tall grass. I called security. I am security.",
+            "Squirtle closed every open port in the lab. We're communicating by interpretive dance.",
+            "The coffee machine failed its security audit. It knows what it did."
+          ]),
 
-        TiledNpc('Aide2', 'ai-enthusiast',
-          "My AI built the entire solution in five minutes! I've spent six hours fixing it."),
+        TiledNpc('Aide2', 'ai-enthusiast', 'AI Enthusiast',
+          [
+            "My AI built the entire solution in five minutes! I've spent six hours fixing it.",
+            "My agent wrote the documentation first. Now we just need software that matches it.",
+            "Professor Oak says to test AI-generated code. I asked my AI, and it agreed."
+          ]),
 
         WalkingNpc('Aide3', 'ulrikke', 'Lab aide',
           "Professor Oak is researching a mysterious phenomenon called AI Slop. Early results are concerning.", 'y'),

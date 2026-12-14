@@ -5,7 +5,11 @@ async function showFieldText(player: RpgPlayer, text: string, fullWidth = false)
     await player.showText(text, { fullWidth })
 }
 
-export function Npc(graphic = 'female', text = 'Hello World !', speaker?: string): EventDefinition {
+function randomText(text: string | string[]): string {
+    return Array.isArray(text) ? text[Math.floor(Math.random() * text.length)] ?? '' : text
+}
+
+export function Npc(graphic = 'female', text: string | string[] = 'Hello World !', speaker?: string): EventDefinition {
     return {
         onInit() {
             this.setGraphic(graphic)
@@ -13,15 +17,15 @@ export function Npc(graphic = 'female', text = 'Hello World !', speaker?: string
         async onAction(player) {
             if (speaker !== undefined) {
                 player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-                await player.showText(text, { speaker, talkWith: this })
+                await player.showText(randomText(text), { speaker, talkWith: this })
             } else {
-                await showFieldText(player, text)
+                await showFieldText(player, randomText(text))
             }
         }
     }
 }
 
-export function TiledNpc(name: string, graphic: string, speaker: string | undefined = undefined, text: string) {
+export function TiledNpc(name: string, graphic: string, speaker: string | undefined = undefined, text: string | string[]) {
     return {
         id: name,
         event: { ...Npc(graphic, text, speaker), name },
@@ -29,7 +33,7 @@ export function TiledNpc(name: string, graphic: string, speaker: string | undefi
     }
 }
 
-export function WalkingNpc(name: string, graphic: string, speaker: string, text: string, axis: 'x' | 'y') {
+export function WalkingNpc(name: string, graphic: string, speaker: string, text: string | string[], axis: 'x' | 'y') {
     const event: EventDefinition = {
         name,
         onInit() {
@@ -50,7 +54,7 @@ export function WalkingNpc(name: string, graphic: string, speaker: string, text:
         },
         async onAction(player) {
             player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-            await player.showText(text, { speaker, talkWith: this })
+            await player.showText(randomText(text), { speaker, talkWith: this })
         }
     }
     return { id: name, event, hitbox: { width: 12, height: 12 } }
