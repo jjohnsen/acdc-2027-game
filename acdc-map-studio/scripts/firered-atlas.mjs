@@ -26,7 +26,8 @@ function palette(dir, index) {
 }
 
 export function buildAtlas(data, layout, blocks, id, name, prior) {
-  const primary = readSet(join(data, 'tilesets/primary/general'))
+  const indoor = layout.primary_tileset === 'gTileset_Building'
+  const primary = readSet(join(data, 'tilesets/primary', indoor ? 'building' : 'general'))
   const folder = join(data, 'tilesets/secondary')
   const normalize = s => s.replaceAll('_', '').toLowerCase()
   const key = normalize(layout.secondary_tileset.slice('gTileset_'.length))
@@ -34,7 +35,7 @@ export function buildAtlas(data, layout, blocks, id, name, prior) {
   if (match.length !== 1) throw new Error('Cannot resolve ' + layout.secondary_tileset)
   const secondary = readSet(join(folder, match[0]))
   if (primary.count !== primaryCount || primary.tiles.length !== primaryCount || secondary.count > 384) {
-    throw new Error('Unexpected General or secondary tileset size')
+    throw new Error('Unexpected primary or secondary tileset size')
   }
   const palettes = Array.from({ length: 13 }, (_, i) => palette(i < 7 ? primary.dir : secondary.dir, i))
   const tiles = [...primary.tiles, ...secondary.tiles]
@@ -46,7 +47,7 @@ export function buildAtlas(data, layout, blocks, id, name, prior) {
   // when the last metatile in the source bank is unused.
   const offset = Math.ceil(Math.max(count, Math.max(...used) + 3) / columns) * columns
   const overlay = offset * 2 - 2
-  const tilecount = offset * 2 + columns
+  const tilecount = offset * 2 + (indoor ? 0 : columns)
   const imagewidth = columns * 16
   const imageheight = tilecount / columns * 16
   const pixels = Buffer.alloc(imagewidth * imageheight * 4)
@@ -75,6 +76,8 @@ export function buildAtlas(data, layout, blocks, id, name, prior) {
   const metadata = []
   const tops = new Map()
   for (let n = 0; n < count; n++) {
+    // Building includes metatiles that require other interiors’ secondary graphics.
+    if (indoor && n < primaryCount && !used.has(n)) continue
     const set = n < primaryCount ? primary : secondary
     const index = n % primaryCount
     draw(set.meta, index, 0, n)
@@ -85,17 +88,19 @@ export function buildAtlas(data, layout, blocks, id, name, prior) {
     tops.set(n, covered ? 'Details' : 'Foreground')
     if (!covered) metadata.push({ id: top, properties: [z(1)] })
   }
-  // InitTilesetAnim_General swaps four tiles starting at graphics index 508.
-  const animation = []
-  for (let i = 0; i < 5; i++) {
-    const frame = readTiles(join(primary.dir, 'anim/flower', i + '.png'))
-    if (frame.length !== 4) throw new Error('Invalid flower frame')
-    tiles.splice(508, 4, ...frame)
-    const tileid = offset * 2 + i
-    draw(primary.meta, 4, 1, tileid)
-    animation.push({ tileid, duration: 267 })
+  if (!indoor) {
+    // InitTilesetAnim_General swaps four tiles starting at graphics index 508.
+    const animation = []
+    for (let i = 0; i < 5; i++) {
+      const frame = readTiles(join(primary.dir, 'anim/flower', i + '.png'))
+      if (frame.length !== 4) throw new Error('Invalid flower frame')
+      tiles.splice(508, 4, ...frame)
+      const tileid = offset * 2 + i
+      draw(primary.meta, 4, 1, tileid)
+      animation.push({ tileid, duration: 267 })
+    }
+    metadata.push({ id: offset + 4, animation })
   }
-  metadata.push({ id: offset + 4, animation })
   for (let i = 0; i < 256; i++) pixels.set([255, 0, 0, 255], pixelIndex(overlay, i % 16, i >> 4))
   const solid = { name: 'collision', type: 'bool', value: true }
   metadata.push(

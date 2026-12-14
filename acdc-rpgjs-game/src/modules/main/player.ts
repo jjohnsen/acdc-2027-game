@@ -10,12 +10,14 @@ import { getTeam } from './teams'
 import { configureSessionManagement } from './sessions'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
+import type { CloudTrial } from './marketplace'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
 declare module '@rpgjs/server' {
     interface RpgPlayer {
         starter: RpgWritableSignal<StarterName | ''>
+        cloudTrial: RpgWritableSignal<CloudTrial | ''>
         role: RpgWritableSignal<Role | ''>
         teamId: RpgWritableSignal<string>
         teamName: RpgWritableSignal<string>
@@ -29,6 +31,11 @@ export const player: RpgPlayerHooks = {
     // account and team information in the player savegame.
     // https://v5.rpgjs.dev/hooks/server-player-hooks
     props: {
+        cloudTrial: {
+            $default: '',
+            $syncWithClient: false,
+            $permanent: true
+        },
         starter: {
             $default: '',
             $syncWithClient: false,

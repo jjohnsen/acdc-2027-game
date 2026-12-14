@@ -5,6 +5,7 @@ import { facingOnly, Inspect, Npc, Sign, TiledNpc, WalkingNpc, Warp } from "./ev
 import { getAccount } from "./accounts";
 import { registerSessionServer } from './sessions';
 import { chooseStarter, oakGreeting, starters } from './starters';
+import { marketplaceEvents } from './marketplace';
 
 export default defineModule<RpgServer>({
   engine: {
@@ -84,7 +85,7 @@ export default defineModule<RpgServer>({
           "ROUTE 1\nTHE ROAD TO PRODUCTION\nNo rollback guaranteed."),
 
         WalkingNpc('LOCALID_ROUTE1_MART_CLERK', 'ulrikke', 'Poké Mart Clerk',
-          "Welcome to Route 1! Need supplies? Visit our Poké Mart in Viridian City. We accept Poké Dollars, not Copilot Credits.", 'y'),
+          "Head north to Viridian City! Look for the blue roof. Our Poké Mart has free cloud trials today.", 'y'),
 
         WalkingNpc('LOCALID_ROUTE1_BOY', 'hero', 'Boy',
           [
@@ -110,7 +111,7 @@ export default defineModule<RpgServer>({
         Inspect('HouseDoor', "A handwritten note reads: Working from home. Please knock after the demo."),
         Inspect('GymDoor', "The Gym door is locked."),
         Inspect('SchoolDoor', "TRAINER SCHOOL\nToday's lesson: Save before you experiment."),
-        Inspect('MartDoor', "POKÉ MART\nOut of stock: Potions, Antidotes and USB-C adapters."),
+        Warp('MartDoor', 'viridian-city-mart', { x: 66, y: 98 }),
         Inspect('CenterDoor', "POKÉMON CENTER\nOur healing machine is restarting. Please wait outside."),
 
         TiledNpc('CityGuide', 'female', 'City Guide',
@@ -118,6 +119,10 @@ export default defineModule<RpgServer>({
         TiledNpc('Gardener', 'jaj', 'Gardener',
           "I automated the sprinklers. That pond used to be a flower bed.")
       ]
+    },
+    {
+      id: 'viridian-city-mart',
+      events: marketplaceEvents()
     },
     {
       id: 'oaks-lab',

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="11" height="9" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="13">
+ <tileset firstgid="1" source="viridian-city-mart.tsx"/>
+ <layer id="1" name="Ground" width="11" height="9">
+  <data encoding="csv">
+657,646,647,646,648,648,648,659,660,661,658,
+665,694,655,662,656,656,656,667,668,669,666,
+673,695,645,670,644,645,645,675,676,677,674,
+681,682,683,678,652,642,642,663,664,642,663,
+689,690,691,686,652,642,642,671,672,652,671,
+643,696,701,645,653,642,642,679,680,652,679,
+643,706,707,652,642,642,642,687,688,652,687,
+702,651,645,697,698,699,642,651,645,653,703,
+9,9,9,27,28,29,9,9,9,9,9
+</data>
+ </layer>
+ <layer id="2" name="Details" width="11" height="9">
+  <data encoding="csv">
+1393,0,1383,0,1384,1384,1384,1395,1396,1397,1394,
+1401,1430,1391,1398,1392,1392,1392,1403,1404,1405,1402,
+1409,1431,0,1406,0,0,0,1411,1412,1413,1410,
+0,0,0,1414,0,0,0,0,0,0,0,
+1425,1426,1427,1422,0,0,0,1407,1408,0,1407,
+0,0,0,0,0,0,0,1415,1416,0,1415,
+0,1442,1443,0,0,0,0,1423,1424,0,1423,
+0,0,0,1433,1434,1435,0,0,0,0,0,
+0,0,0,763,764,765,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="3" name="Events">
+  <object id="1" name="LOCALID_VIRIDIAN_MART_CLERK" type="NPC" x="34" y="50">
+   <point/>
+  </object>
+  <object id="2" name="MartYoungster" type="NPC" x="98" y="34">
+   <point/>
+  </object>
+  <object id="3" name="MartShopper" type="NPC" x="146" y="82">
+   <point/>
+  </object>
+  <object id="4" name="MartCounter" type="Sign" x="50" y="50">
+   <point/>
+  </object>
+  <object id="5" name="MartExit3" type="Warp" x="50" y="134">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="MartReturn"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="6" name="MartExit4" type="Warp" x="66" y="134">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="MartReturn"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" name="MartExit5" type="Warp" x="82" y="134">
+   <properties>
+    <property name="dest_map" value="viridian-city"/>
+    <property name="dest_warp_id" value="MartReturn"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="8" name="start" type="Spawn" x="66" y="98">
+   <point/>
+  </object>
+  <object id="9" name="MartTerminal" type="Sign" x="50" y="34">
+   <point/>
+  </object>
+  <object id="10" name="StorageShelf" type="Sign" x="114" y="66">
+   <point/>
+  </object>
+  <object id="11" name="ComputeShelf" type="Sign" x="114" y="82">
+   <point/>
+  </object>
+  <object id="12" name="QueueShelf" type="Sign" x="114" y="98">
+   <point/>
+  </object>
+ </objectgroup>
+ <layer id="4" name="Foreground" width="11" height="9">
+  <properties>
+   <property name="z" type="int" value="0"/>
+  </properties>
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,
+1417,1418,1419,0,0,0,0,1399,1400,0,1399,
+0,0,0,0,0,0,0,0,0,0,0,
+0,1432,1437,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,
+1438,0,0,0,0,0,0,0,0,0,1439,
+745,745,745,0,0,0,745,745,745,745,745
+</data>
+ </layer>
+ <layer id="5" name="Collision" width="11" height="9" opacity="0.5">
+  <properties>
+   <property name="z" type="int" value="-1"/>
+  </properties>
+  <data encoding="csv">
+1472,1472,1472,1472,1472,1472,1472,1472,1472,1472,1472,
+1472,1472,1472,1472,1472,1472,1472,1472,1472,1472,1472,
+1472,1472,0,1472,0,0,0,0,0,0,1472,
+0,0,0,1472,0,0,0,0,0,0,0,
+1472,1472,1472,1472,0,0,0,1472,1472,0,1472,
+0,0,0,0,0,0,0,1472,1472,0,1472,
+0,1472,1472,0,0,0,0,1472,1472,0,1472,
+0,0,0,0,0,0,0,0,0,0,0,
+1472,1472,1472,0,0,0,1472,1472,1472,1472,1472
+</data>
+ </layer>
+</map>

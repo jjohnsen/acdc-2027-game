@@ -1,5 +1,5 @@
 {
-  "maps": ["pallet-town", "oaks-lab", "viridian-city"],
-  "tilesets": ["pallet-town", "oaks-lab", "viridian-city"],
-  "images": ["pallet-town.png", "oaks-lab.png", "viridian-city.png"]
+  "maps": ["pallet-town", "oaks-lab", "viridian-city", "viridian-city-mart"],
+  "tilesets": ["pallet-town", "oaks-lab", "viridian-city", "viridian-city-mart"],
+  "images": ["pallet-town.png", "oaks-lab.png", "viridian-city.png", "viridian-city-mart.png"]
 }

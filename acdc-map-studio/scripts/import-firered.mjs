@@ -13,7 +13,7 @@ const blocked = block => Boolean(block & 0xc00) || block >>> 12 === 1
 function initialEvents(source, width, height, blocks) {
   const objects = []
   const names = new Set()
-  function add(type, name, { x, y }, properties = {}) {
+  function add(type, name, { x, y }, properties = {}, offsetY = 0) {
     if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= width || y < 0 || y >= height) {
       throw new Error('Invalid position for ' + name)
     }
@@ -21,7 +21,7 @@ function initialEvents(source, width, height, blocks) {
     for (let n = 2; names.has(name); n++) name = base + n
     names.add(name)
     const point = { id: objects.length + 1, type, name, point: true, visible: true, rotation: 0,
-      x: x * 16 + 2, y: y * 16 + 2, height: 0, width: 0 }
+      x: x * 16 + 2, y: y * 16 + 2 + offsetY, height: 0, width: 0 }
     const props = Object.entries(properties).filter(([, v]) => v != null)
     if (props.length) point.properties = props.map(([key, value]) => ({ name: key, type: 'string', value: String(value) }))
     objects.push(point)
@@ -35,7 +35,9 @@ function initialEvents(source, width, height, blocks) {
     add('Sign', 'ViridianSign', sign('CitySign'))
     add('Sign', 'GymSign', sign('GymSign'))
     add('Sign', 'SchoolDoor', door('SCHOOL'))
-    add('Sign', 'MartDoor', door('MART'))
+    const mart = door('MART')
+    // Offset both points so the trigger extends past the door and the return clears it.
+    add('Warp', 'MartDoor', mart, { dest_map: 'viridian-city-mart', dest_warp_id: 'start' }, 4)
     add('Sign', 'CenterDoor', door('POKEMON_CENTER_1F'))
     add('Spawn', 'start', { x: 23, y: 37 })
     add('NPC', 'CityGuide', npc('Woman'))
@@ -47,6 +49,21 @@ function initialEvents(source, width, height, blocks) {
     add('Sign', 'SouthTips', sign('TrainerTips2'))
     add('Sign', 'GymDoor', door('GYM'))
     add('Sign', 'HouseDoor', door('HOUSE'))
+    add('Spawn', 'MartReturn', { x: mart.x, y: mart.y + 1 }, {}, 4)
+  } else if (source.name === 'ViridianCity_Mart') {
+    const [clerk, youngster, woman] = source.object_events
+    add('NPC', clerk.local_id, clerk)
+    add('NPC', 'MartYoungster', youngster)
+    add('NPC', 'MartShopper', woman)
+    add('Sign', 'MartCounter', { x: clerk.x + 1, y: clerk.y })
+    for (const exit of source.warp_events) {
+      add('Warp', 'MartExit' + exit.x, exit, { dest_map: 'viridian-city', dest_warp_id: 'MartReturn' }, 20)
+    }
+    add('Spawn', 'start', { x: 4, y: 6 })
+    add('Sign', 'MartTerminal', { x: 3, y: 2 })
+    add('Sign', 'StorageShelf', { x: 7, y: 4 })
+    add('Sign', 'ComputeShelf', { x: 7, y: 5 })
+    add('Sign', 'QueueShelf', { x: 7, y: 6 })
   } else {
     for (const e of source.object_events) {
       // Clones project a neighboring map's actor into FireRed's off-map border.
@@ -86,6 +103,12 @@ function buildMap(id, source, layout, blocks, atlas, prior) {
     }
     layers[2] = prior.layers[2]
   } else layers[2].objects = initialEvents(source, width, height, blocks)
+  if (source.name === 'ViridianCity_Mart') {
+    // The lowered exit triggers sit in the otherwise solid bottom wall.
+    for (const point of layers[2].objects.filter(o => o.name.startsWith('MartExit'))) {
+      layers[4].data[Math.floor(point.y / 16) * width + Math.floor(point.x / 16)] = 0
+    }
+  }
   return {
     ...tiled, type: 'map', compressionlevel: -1, width, height, infinite: false, orientation: 'orthogonal',
     renderorder: 'right-down', nextlayerid: 6, nextobjectid: prior?.nextobjectid ?? layers[2].objects.length + 1,
@@ -102,8 +125,9 @@ export function importFireRed(name, { root = studio, reference = join(studio, 'r
   if (!existsSync(path)) throw new Error('Unknown FireRed map ' + name)
   const source = json(path)
   const layout = json(join(data, 'layouts/layouts.json')).layouts.find(l => l.id === source.layout)
-  if (layout?.primary_tileset !== 'gTileset_General' || !/^gTileset_[A-Za-z0-9_]+$/.test(layout.secondary_tileset)) {
-    throw new Error('Only outdoor layouts using gTileset_General are supported')
+  const mart = layout?.primary_tileset === 'gTileset_Building' && layout.secondary_tileset === 'gTileset_Mart'
+  if ((!mart && layout?.primary_tileset !== 'gTileset_General') || !/^gTileset_[A-Za-z0-9_]+$/.test(layout.secondary_tileset)) {
+    throw new Error('Expected a General outdoor map or a Mart interior')
   }
   if (!/^data\/layouts\/[A-Za-z0-9_]+\/map\.bin$/.test(layout.blockdata_filepath)) throw new Error('Invalid layout path')
   const bytes = readFileSync(join(reference, layout.blockdata_filepath))

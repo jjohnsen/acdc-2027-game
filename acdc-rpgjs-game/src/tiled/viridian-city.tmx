@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="17">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="18">
  <tileset firstgid="1" source="viridian-city.tsx"/>
  <layer id="1" name="Ground" width="48" height="40">
   <data encoding="csv">
@@ -99,7 +99,11 @@
   <object id="3" name="SchoolDoor" type="Sign" x="402" y="290">
    <point/>
   </object>
-  <object id="4" name="MartDoor" type="Sign" x="578" y="306">
+  <object id="4" name="MartDoor" type="Warp" x="578" y="310">
+   <properties>
+    <property name="dest_map" value="viridian-city-mart"/>
+    <property name="dest_warp_id" value="start"/>
+   </properties>
    <point/>
   </object>
   <object id="5" name="CenterDoor" type="Sign" x="418" y="418">
@@ -152,6 +156,9 @@
    <point/>
   </object>
   <object id="16" name="HouseDoor" type="Sign" x="402" y="178">
+   <point/>
+  </object>
+  <object id="17" name="MartReturn" type="Spawn" x="578" y="326">
    <point/>
   </object>
  </objectgroup>

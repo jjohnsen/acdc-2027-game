@@ -277,3 +277,81 @@ test('Viridian City connects to Route 1 across the full road and its signs are r
     }
   }
 })
+
+test('Cloud Marketplace links both maps and keeps the counter, shelves and exits accessible', async () => {
+  const { tsImport } = await import('tsx/esm/api')
+  const { default: server } = await tsImport('../src/modules/main/server.ts', import.meta.url)
+  const { RpgEvent } = await import('@rpgjs/server')
+  const hooks = provideTiledMap().find(p => p.meta.server).useValue.server.map
+  const room = { getPlayers: () => [] }
+  async function load(id) {
+    const data = { ...server.maps.find(map => map.id === id), parsedMap: parseMap(id) }
+    await hooks.onBeforeUpdate(data, room)
+    hooks.onPhysicsInit(room, { mapData: data })
+    return data
+  }
+  const city = await load('viridian-city')
+  const mart = await load('viridian-city-mart')
+  const event = name => mart.events.find(e => e.id === name)
+  const door = city.events.find(e => e.id === 'MartDoor')
+  const player = { changeMap(id, pos) { this.destination = [id, pos] } }
+  await door.event.onPlayerTouch(player)
+  assert.deepEqual(player.destination, [mart.id, mart.positions.start])
+  assert.deepEqual(mart.positions.start, { x: 66, y: 98 })
+  assert.ok(city.positions.MartReturn.y > door.y + 12)
+  assert.ok(door.y + 12 > 20 * 16, 'Door trigger extends beyond the wall')
+  const blocked = new Set(mart.hitboxes.filter(b => b.z === 0).map(b => b.y / 16 * 11 + b.x / 16))
+  for (let y = 2; y <= 6; y++) {
+    for (let x = 4; x <= 6; x++) assert.ok(!blocked.has(y * 11 + x))
+  }
+  for (const name of ['MartCounter', 'MartTerminal', 'StorageShelf', 'ComputeShelf', 'QueueShelf']) {
+    const { x, y } = event(name)
+    assert.ok(blocked.has((y - 2) / 16 * 11 + (x - 2) / 16), name)
+  }
+  for (const x of [3, 4, 5]) {
+    const exit = event('MartExit' + x)
+    assert.deepEqual([exit.x, exit.y], [x * 16 + 2, 134])
+    assert.ok(!blocked.has(7 * 11 + x))
+    assert.ok(!blocked.has(8 * 11 + x))
+    await exit.event.onPlayerTouch(player)
+    assert.deepEqual(player.destination, [city.id, city.positions.MartReturn])
+  }
+  const clerk = new RpgEvent()
+  event('LOCALID_VIRIDIAN_MART_CLERK').event.onInit.call(clerk)
+  assert.equal(clerk.getDirection(), Direction.Right)
+  for (const [x, y] of [[2, 3], [5, 2], [6, 2], [7, 2], [9, 4], [9, 5], [9, 6]]) {
+    assert.ok(!blocked.has(y * 11 + x))
+  }
+
+  function shopper() {
+    let trial = ''
+    return {
+      cloudTrial: Object.assign(() => trial, { set(value) { trial = value } }),
+      playSound() {}, showText(text) { this.text = text },
+      showChoices(_, choices) { return choices.find(c => c.value === this.answer) },
+      async face(name, direction) {
+        const { x, y, event: action } = event(name)
+        this.x = () => x + (direction === 'left' ? 16 : -16)
+        this.y = () => y
+        this.getDirection = () => direction
+        await action.onAction.call({ x: () => x, y: () => y }, this)
+      }
+    }
+  }
+  const first = shopper()
+  const second = shopper()
+  await first.face('MartCounter', 'left')
+  assert.match(first.text, /Cloud Marketplace/)
+  await first.face('StorageShelf', 'right')
+  assert.equal(first.cloudTrial(), '')
+  first.answer = 'try'
+  for (const [shelf, trial] of [['StorageShelf', 'Cloud Storage'], ['ComputeShelf', 'Cloud Compute'], ['QueueShelf', 'Message Queue']]) {
+    await first.face(shelf, 'right')
+    assert.equal(first.cloudTrial(), trial)
+    await first.face('MartTerminal', 'left')
+    assert.ok(first.text.includes(trial + ' demo'))
+  }
+  assert.equal(second.cloudTrial(), '')
+  await second.face('MartTerminal', 'left')
+  assert.match(second.text, /Pick a free cloud trial/)
+})

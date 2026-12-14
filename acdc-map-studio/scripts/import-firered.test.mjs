@@ -64,3 +64,24 @@ test('multiple outdoor maps import and pass the native Studio export checks', op
   assert.deepEqual(read(root, 'maps.config.json').maps, ['viridian-city', 'route-2', 'viridian-forest', 'pewter-city'])
   assert.equal(syncMaps({ root, output: join(root, 'game'), checkOnly: true }).length, 12)
 })
+
+test('Viridian Mart uses Building tiles, the original floor plan and ACDC events', optional, t => {
+  const root = fixture(t)
+  const { id, width, height } = importFireRed('ViridianCity_Mart', { root })
+  assert.deepEqual([id, width, height], ['viridian-city-mart', 11, 9])
+  const path = 'maps/' + id + '.tmj'
+  const map = read(root, path)
+  assert.deepEqual(map, read(studio, path))
+  assert.deepEqual(importFireRed('ViridianCity_Mart', { check: true }).changes, [])
+  const atlas = read(root, 'tilesets/' + id + '.tsj')
+  assert.ok(!atlas.tiles.some(tile => tile.animation), 'Outdoor flowers are excluded')
+  const blocks = readFileSync(join(studio, 'reference/pokefirered/data/layouts/Mart/map.bin'))
+  const ground = map.layers.find(l => l.name === 'Ground').data
+  const collision = map.layers.find(l => l.name === 'Collision').data
+  for (let i = 0; i < width * height; i++) {
+    const block = blocks.readUInt16LE(i * 2)
+    assert.equal(ground[i], (block & 1023) + 1)
+    const exit = i >= 8 * width + 3 && i <= 8 * width + 5
+    assert.equal(Boolean(collision[i]), !exit && Boolean(block & 0xc00))
+  }
+})

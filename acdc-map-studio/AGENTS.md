@@ -38,12 +38,15 @@ using `--replace` because it overwrites custom tile edits. A map with different
 dimensions or layer structure must be imported separately using `--out`.
 In particular, keep the combined Pallet Town and Route 1 map intact.
 
-The importer supports layouts using `gTileset_General`, including `Route2`,
+The importer supports Mart interiors and layouts using `gTileset_General`, including `Route2`,
 `ViridianForest` and `PewterCity`. It reads indexed 4-bit PNG sheets, external
 palettes, metatile layers, collision flags and elevation. Elevation 1 blocks walking.
 It includes the General flower animation. Other animated tiles use their static art.
 
-Fresh Viridian City imports recreate the named ACDC events and Route 1 exits.
+Fresh Viridian City imports recreate the named ACDC events, Route 1 exits and Mart door.
+Run `npm run import:firered -- ViridianCity_Mart` for The Cloud Marketplace.
+Its counter and terminal have separate action points. The three product shelves
+are accessible from the left aisle. All three exit tiles return to `MartReturn`.
 Other fresh imports create a provisional `start` point and markers for source
 objects, warps, signs and triggers. Check the spawn and review destinations.
 FireRed scripts and neighboring map connections require separate game logic.
