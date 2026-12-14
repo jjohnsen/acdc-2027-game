@@ -11,6 +11,26 @@ An RPGJS game and its Tiled map authoring tools.
 
 In Coder, run these commands in the workspace terminal, not on your local computer. Forward Vite's port 5173 in VS Code to open the preview.
 
+## Shared local preview
+
+Run these from the repository root. On a fresh checkout, first run
+`npm --prefix acdc-rpgjs-game run build` to prepare Wrangler's client assets.
+
+| Command | What it does |
+| --- | --- |
+| `node dev.mjs status` | Check the worker, Vite and map watcher without starting them |
+| `node dev.mjs` | Start missing game services and print the preview URL |
+| `node dev.mjs maps` | Include the Tiled map watcher for live editing |
+
+Leave the terminal open. **Ctrl+C** stops only the services that invocation
+started. If everything is already running, the command prints the URL and
+exits. You can also run `node dev.mjs maps` in a second terminal to add just
+the watcher to a running game.
+
+The launcher checks Wrangler on 8787 and Vite on 5173. If you chose another port manually, use the URL in that
+terminal. An `unverified` result can mean the terminal cannot access the host
+network. Check again in the workspace terminal.
+
 ## Maps
 
 Edit the `.tmj` maps, `.tsj` tilesets, and source images in `acdc-map-studio`. Commit map source changes together with the corresponding runtime exports in `acdc-rpgjs-game/src/tiled`.
