@@ -50,41 +50,85 @@ export default defineModule<RpgServer>({
     {
       id: 'pallet-town',
       events: [
-        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', 'New in town? Read the signs to find your way around.'),
-        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'I come down here to watch the waves. The road north is much busier.'),
-        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Hello there! Route 1 starts just north of town. Be careful in the tall grass.'),
+        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female',
+          "Welcome to Pallet Town! Every legendary developer starts somewhere. Usually with Hello World."),
+
+        TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj',
+          "I come here to watch the waves. It's peaceful. Unlike our production environment."),
+
+        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s',
+          "Hello, challenger! Welcome to ACDC! Visit my lab before heading north. Every developer needs a starter!"),
+
         Warp('MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB', 'oaks-lab', { x: 98, y: 178 }),
-        Sign('OaksLabSign', "Professor Oak's Pokemon Research Lab"),
-        Sign('PlayersHouseSign', 'Your house'),
-        Sign('RivalsHouseSign', "Your rival's house"),
-        Sign('TownSign', 'Welcome to Pallet Town!'),
-        Sign('Route1Sign', 'ROUTE 1\nPALLET TOWN - VIRIDIAN CITY'),
+
+        Sign('OaksLabSign',
+          "PROFESSOR OAK'S LAB\nWhere great ideas meet questionable architecture."),
+
+        Sign('PlayersHouseSign',
+          "YOUR HOUSE\nFree Wi-Fi. Questionable architecture."),
+
+        Sign('RivalsHouseSign',
+          "RIVAL HQ\n99% confidence. 0% documentation."),
+
+        Sign('TownSign',
+          "PALLET TOWN\nWhere every legendary developer starts with Hello World."),
+
+        Sign('Route1Sign',
+          "ROUTE 1\nTHE ROAD TO PRODUCTION\nNo rollback guaranteed."),
+
         WalkingNpc('LOCALID_ROUTE1_MART_CLERK', 'ulrikke', 'Poké Mart Clerk',
-          'I work at the Poké Mart in Viridian City. Follow this road north and come visit us!', 'y'),
+          "Welcome to Route 1! Need supplies? Visit our Poké Mart in Viridian City. We accept Poké Dollars, not Copilot Credits.", 'y'),
+
         WalkingNpc('LOCALID_ROUTE1_BOY', 'hero', 'Boy',
-          'See those ledges? I take the long way around them on my way north!', 'x'),
-        Sign('TrainerTips', 'Trainer Tips: Visit Professor Oak before heading north to Route 1.')
+          "See those ledges? You can't climb back up. Kind of like deploying directly to production.", 'x'),
+
+        Sign('TrainerTips',
+          "TRAINER TIPS\nVisit Professor Oak before heading north. Even the best developers need onboarding.")
       ]
     },
     {
       id: 'oaks-lab',
       events: [
-        ...['LabExit5', 'LabExit6', 'LabExit7'].map(name => Warp(name, 'pallet-town', { x: 354, y: 870 })),
+        ...['LabExit5', 'LabExit6', 'LabExit7'].map(name =>
+          Warp(name, 'pallet-town', { x: 354, y: 870 })),
+
         TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s',
-          'Professor Oak: Welcome to my lab! Take a look at the three Poké Balls on the table.'),
-        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero', 'I’ve been here all morning and I still can’t decide which one I like best.'),
-        TiledNpc('Aide1', 'jaj', 'I study Pokémon habitats. These shelves hold field notes from all over Kanto.'),
-        TiledNpc('Aide2', 'female', 'Our latest sightings came from Route 1, just north of town.'),
-        WalkingNpc('Aide3', 'ulrikke', 'Lab aide', 'Professor Oak is putting together a guide to every Pokémon in Kanto.', 'y'),
-        Inspect('LOCALID_BULBASAUR_BALL', 'Bulbasaur • Grass / Poison. A seed grows on its back from birth.'),
-        Inspect('LOCALID_SQUIRTLE_BALL', 'Squirtle • Water. Its round shell helps it glide through water.'),
-        Inspect('LOCALID_CHARMANDER_BALL', 'Charmander • Fire. Its tail flame flickers with its mood.'),
+          "Welcome to ACDC, challenger! Three days of building, bugs and brilliant ideas await. First, choose your starter Pokémon!"),
+
+        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero',
+          "Ha! My AI agent says my Pokémon is 37% better than yours. It also says tests are optional."),
+
+        TiledNpc('Aide1', 'security',
+          "Security tip: Never trust a stranger offering free API keys. Especially in tall grass."),
+
+        TiledNpc('Aide2', 'ai-enthusiast',
+          "My AI built the entire solution in five minutes! I've spent six hours fixing it."),
+
+        WalkingNpc('Aide3', 'ulrikke', 'Lab aide',
+          "Professor Oak is researching a mysterious phenomenon called AI Slop. Early results are concerning.", 'y'),
+
+        Inspect('LOCALID_BULBASAUR_BALL',
+          "BULBASAUR • GRASS / POISON\nStable. Reliable. Legacy-friendly. A solid choice for enterprise architecture."),
+
+        Inspect('LOCALID_SQUIRTLE_BALL',
+          "SQUIRTLE • WATER\nSecurity first. Firewall always. Has never exposed an API without authentication."),
+
+        Inspect('LOCALID_CHARMANDER_BALL',
+          "CHARMANDER • FIRE\nMoves fast. Breaks production. Its tail flame burns brighter during critical incidents."),
+
         ...['LOCALID_POKEDEX_1', 'LOCALID_POKEDEX_2'].map(name =>
-          Inspect(name, 'A brand-new Pokédex. Its first page is still blank.')),
+          Inspect(name,
+            "ACDC CODEX\nTrack your discoveries, badges and questionable technical decisions.")),
+
         ...['Computer1', 'Computer2'].map(name =>
-          Inspect(name, 'Inbox • Pokémon League. Trainer registration is now open at the Indigo Plateau.')),
-        Inspect('LeftSign', 'Lab notes • Press Escape to open the menu.'),
-        Inspect('RightSign', 'Field notes • Record where and when you spot each Pokémon.')
+          Inspect(name,
+            "INBOX • ACDC ORGANIZERS\nSubject: Welcome to ACDC 2027!\nRemember: Commit early. Demo often. Blame the network.")),
+
+        Inspect('LeftSign',
+          "TRAINER TIPS\nPress Escape to open the menu. Even heroes need documentation."),
+
+        Inspect('RightSign',
+          "FIELD NOTES\nExplore the world, meet the judges and collect badges. Your journey to ACDC glory starts here!")
       ].map(facingOnly)
     },
     {

@@ -87,6 +87,8 @@ Display player name, team and role.
 
 `modules/main/player.ts` — `onInput()`
 
+Press `C` to cycle through the available player sprites.
+
 `modules/main/event.ts` — NPC interactions
 
 `src/tiled/` — Maps and terrain

@@ -23,6 +23,7 @@
 
 For spritesheets, character accounts, NPC graphics, and browser checks, see
 [`acdc-rpgjs-game/AGENTS.md`](acdc-rpgjs-game/AGENTS.md).
+For playable hero artwork, follow the [hero sprite guide](acdc-rpgjs-game/hero-grafikk.md).
 
 ## Pallet Town Collision
 

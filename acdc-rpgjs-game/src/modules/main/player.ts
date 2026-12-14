@@ -8,6 +8,7 @@ import {
 import { getAccount, type Role } from './accounts'
 import { getTeam } from './teams'
 import { configureSessionManagement } from './sessions'
+import { playerSprites } from './sprites'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
@@ -124,6 +125,10 @@ export const player: RpgPlayerHooks = {
     onInput(player, { action }) {
         if (action === 'escape') {
             player.callMainMenu()
+        }
+        if (action === 'cycle-sprite') {
+            const currentIndex = playerSprites.indexOf(String(player.graphics()[0]))
+            player.setGraphic(playerSprites[(currentIndex + 1) % playerSprites.length])
         }
     }
 }

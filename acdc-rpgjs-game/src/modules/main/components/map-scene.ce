@@ -1,10 +1,19 @@
 <SceneMap />
 
 <script>
-    import { SceneMap } from '@rpgjs/client'
+    import { inject, RpgClientEngine, SceneMap } from '@rpgjs/client'
     import { mount } from 'canvasengine'
 
+    const engine = inject(RpgClientEngine)
     mount((element) => {
         element.props.context.viewport.setZoom(2, true)
+        const onKeyDown = (event) => {
+            if (event.code !== 'KeyC' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+            if (event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return
+            if (!engine.scene.currentPlayer()) return
+            engine.processAction('cycle-sprite')
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
     })
 </script>
