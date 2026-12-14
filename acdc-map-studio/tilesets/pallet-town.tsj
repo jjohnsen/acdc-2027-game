@@ -183,7 +183,7 @@
         }
       ]
     },
-    {
+    {"id":871,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":887,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":912,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":913,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":928,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":929,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":936,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":937,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":967,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":972,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":973,"properties":[{"name":"collision","type":"bool","value":true}]},{
       "id": 1377,
       "properties": [
         {
@@ -478,7 +478,7 @@
         }
       ]
     },
-    {
+    {"id":1418,"properties":[{"name":"collision","type":"bool","value":true}]},{"id":1419,"properties":[{"name":"collision","type":"bool","value":true}]},{
       "id": 1420,
       "properties": [
         {
@@ -528,7 +528,7 @@
         }
       ]
     },
-    {
+    {"id":1426,"properties":[{"name":"collision","type":"bool","value":true}]},{
       "id": 1427,
       "properties": [
         {
@@ -598,7 +598,7 @@
         }
       ]
     },
-    {
+    {"id":1434,"properties":[{"name":"collision","type":"bool","value":true}]},{
       "id": 1435,
       "properties": [
         {

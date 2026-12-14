@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="Pallet Town [8b0f64d101cb4d82]" tilewidth="16" tileheight="16" tilecount="1472" columns="32">
+<tileset version="1.10" tiledversion="1.12.2" name="Pallet Town [fc71b93cd6f6f9c0]" tilewidth="16" tileheight="16" tilecount="1472" columns="32">
  <image source="pallet-town.png" width="512" height="736"/>
  <tile id="22">
   <properties>
@@ -139,6 +139,61 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="871">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="887">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="912">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="913">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="928">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="929">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="936">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="937">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="967">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="972">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="973">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
  <tile id="1377">
   <properties>
    <property name="z" type="int" value="1"/>
@@ -273,6 +328,16 @@
    <property name="z" type="int" value="1"/>
   </properties>
  </tile>
+ <tile id="1418">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="1419">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
  <tile id="1420">
   <properties>
    <property name="collision" type="bool" value="true"/>
@@ -293,6 +358,11 @@
   <properties>
    <property name="collision" type="bool" value="true"/>
    <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1426">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
  <tile id="1427">
@@ -322,6 +392,11 @@
   <properties>
    <property name="collision" type="bool" value="true"/>
    <property name="z" type="int" value="1"/>
+  </properties>
+ </tile>
+ <tile id="1434">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
  <tile id="1435">

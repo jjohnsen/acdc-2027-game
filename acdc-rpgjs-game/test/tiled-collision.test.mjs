@@ -11,10 +11,15 @@ class CollisionTestMap extends RpgCommonMap {
   events = signal({})
 }
 
-test('Pallet Town blocks walking into water and leaves its spawn open', async t => {
+function parsePalletTown() {
   const parse = name => new TiledParser(readFileSync(new URL('../src/tiled/' + name, import.meta.url), 'utf8'))
   const parsedMap = parse('pallet-town.tmx').parseMap()
   for (const ref of parsedMap.tilesets) Object.assign(ref, parse(ref.source).parseTileset())
+  return parsedMap
+}
+
+test('Pallet Town connects to Route 1 and blocks the shore and forest borders', async t => {
+  const parsedMap = parsePalletTown()
   assert.equal(parsedMap.layers.some(layer => layer.name === 'Collision'), false)
   const foreground = parsedMap.layers.find(layer => layer.name === 'Foreground')
   const details = parsedMap.layers.find(layer => layer.name === 'Details')
@@ -22,6 +27,10 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
   const waterLayer = parsedMap.layers.find(layer => layer.name === 'Water Collision')
   const forestLayer = parsedMap.layers.find(layer => layer.name === 'Forest Collision')
   const forestWidth = 6
+  const townRow = 40
+  const townY = townRow * parsedMap.tileheight
+  assert.equal(parsedMap.width, 36)
+  assert.equal(parsedMap.height, townRow + 20)
   assert.equal(parsedMap.tilesets.length, 1)
   const [foregroundTileset] = parsedMap.tilesets
   const collisionGids = new Set(collisionLayer.data.filter(Boolean))
@@ -30,10 +39,10 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
   assert.equal(collisionLayer.properties?.z, -1)
   assert.notEqual(collisionLayer.visible, false)
   assert.equal(collisionLayer.opacity, 0.5)
-  assert.equal(collisionLayer.data.filter(Boolean).length, 66)
+  assert.equal(collisionLayer.data.slice(townRow * parsedMap.width).filter(Boolean).length, 66)
   assert.equal(collisionGids.size, 1)
   const [runtimeGid] = collisionGids
-  const waterCells = Array.from({ length: 12 }, (_, i) => ({ x: forestWidth + 7 + i % 4, y: 17 + Math.floor(i / 4) }))
+  const waterCells = Array.from({ length: 12 }, (_, i) => ({ x: forestWidth + 7 + i % 4, y: townRow + 17 + Math.floor(i / 4) }))
   assert.equal(waterLayer.properties?.z, -1)
   assert.deepEqual(
     waterLayer.data.flatMap((gid, index) => gid ? [[index, gid]] : []),
@@ -60,6 +69,9 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
     assert.equal(foregroundTileset.tiles.find(tile => tile.id === tileId)?.properties?.z, 1,
       `Foreground tile ${tileId} must render above the hero`)
   }
+  const blockingTiles = new Set(foregroundTileset.tiles.filter(tile => tile.properties?.collision)
+    .map(tile => tile.id + foregroundTileset.firstgid))
+  assert.deepEqual(collisionLayer.data, foreground.data.map(gid => blockingTiles.has(gid) ? runtimeGid : 0))
   const data = { id: 'pallet-town', parsedMap }
   const room = { getPlayers: () => [] }
   const hooks = provideTiledMap().find(p => p.meta.server).useValue.server.map
@@ -73,7 +85,7 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
   assert.ok(tileBoxes.every(box => box.width === parsedMap.tilewidth && box.height === parsedMap.tileheight))
   const groundBoxes = new Set(tileBoxes.filter(box => box.z === 0)
     .map(box => box.y / parsedMap.tileheight * parsedMap.width + box.x / parsedMap.tilewidth))
-  assert.ok(groundBoxes.has(4 * parsedMap.width + forestWidth + 5), 'House foreground must block ground-level movement')
+  assert.ok(groundBoxes.has((townRow + 4) * parsedMap.width + forestWidth + 5), 'House foreground must block ground-level movement')
   for (const [index, gid] of forestLayer.data.entries()) {
     if (gid) assert.ok(groundBoxes.has(index), `Forest cell ${index} must block ground-level movement`)
   }
@@ -82,8 +94,34 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
       box.y === y * parsedMap.tileheight), `Water at (${x}, ${y}) must block ground-level movement`)
   }
   const spawn = data.positions.start
-  assert.deepEqual(spawn, { x: 272, y: 144 }, 'The named start must stay at the same place in town')
+  assert.deepEqual(spawn, { x: 272, y: townY + 144 }, 'The named start must stay at the same place in town')
+  // Walk the exported ground hitboxes from the town spawn through the two-tile opening.
+  const { width, height, tilewidth, tileheight } = parsedMap
+  const reachable = new Set([spawn.y / tileheight * width + spawn.x / tilewidth])
+  for (const index of reachable) {
+    for (const next of [index - width, index + width, index - 1, index + 1]) {
+      if (next < 0 || next >= width * height || groundBoxes.has(next)) continue
+      if (Math.abs(next % width - index % width) <= 1) reachable.add(next)
+    }
+  }
+  for (const x of [18, 19]) {
+    for (const y of [townRow - 1, townRow]) {
+      assert.ok(reachable.has(y * width + x), `Blocked Route 1 entrance at ${x},${y}`)
+    }
+  }
+  assert.ok(reachable.has(17), 'The northern exit must be reachable from Pallet Town')
+  assert.ok(groundBoxes.has(31 * width + 16), 'Route 1 ledge must block walking')
   const playerSize = 12
+  const npcs = parsedMap.objects.filter(obj => obj.name?.startsWith('LOCALID_PALLET_'))
+  assert.equal(npcs.length, 3)
+  for (const { name } of npcs) {
+    const { x, y } = data.positions[name]
+    assert.ok(Math.abs(x - spawn.x) >= playerSize || Math.abs(y - spawn.y) >= playerSize,
+      `${name} overlaps the player spawn`)
+    assert.ok(!boxes.some(box => box.z === 0 &&
+      box.x < x + playerSize && box.x + box.width > x &&
+      box.y < y + playerSize && box.y + box.height > y), `${name} overlaps a blocking tile`)
+  }
   assert.ok(!boxes.some(box => box.z === 0 &&
     box.x < spawn.x + playerSize && box.x + box.width > spawn.x &&
     box.y < spawn.y + playerSize && box.y + box.height > spawn.y), 'Blocked player spawn')
@@ -92,7 +130,7 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
   const player = new RpgCommonPlayer()
   player.id = 'water-probe'
   player.x.set(132 + forestWidth * parsedMap.tilewidth)
-  player.y.set(235)
+  player.y.set(townY + 235)
   player.hitbox.set({ w: 12, h: 12 })
   map.players.set({ [player.id]: player })
   map.data.set(data)
@@ -102,6 +140,47 @@ test('Pallet Town blocks walking into water and leaves its spawn open', async t 
     await map.movePlayer(player, Direction.Down)
     map.physic.stepFrame()
   }
-  const shoreY = 17 * parsedMap.tileheight - player.hitbox().h
+  const shoreY = townY + 17 * parsedMap.tileheight - player.hitbox().h
   assert.ok(Math.abs(player.y() - shoreY) <= 1, `Player should stop at the shore, got y=${player.y()}`)
+})
+
+test('Route 1 NPCs walk on clear tiles and face the player for dialogue', async () => {
+  const { tsImport } = await import('tsx/esm/api')
+  const { default: server } = await tsImport('../src/modules/main/server.ts', import.meta.url)
+  const { RpgEvent, Move } = await import('@rpgjs/server')
+  const parsedMap = parsePalletTown()
+  const data = { ...server.maps.find(map => map.id === 'pallet-town'), parsedMap }
+  const hooks = provideTiledMap().find(p => p.meta.server).useValue.server.map
+  await hooks.onBeforeUpdate(data, { getPlayers: () => [] })
+
+  for (const [id, x, y, axis, speaker, graphic] of [
+    ['LOCALID_ROUTE1_MART_CLERK', 194, 450, 'y', 'Poké Mart Clerk', 'ulrikke'],
+    ['LOCALID_ROUTE1_BOY', 402, 258, 'x', 'Boy', 'hero']
+  ]) {
+    const entry = data.events.find(e => e.id === id)
+    assert.deepEqual([entry.x, entry.y], [x, y])
+    const npc = new RpgEvent()
+    npc.x.set(x)
+    npc.y.set(y)
+    let step
+    npc.infiniteMoveRoute = routes => { [step] = routes }
+    entry.event.onInit.call(npc)
+    assert.deepEqual([...npc.graphics()], [graphic])
+    assert.equal(step(npc).length, 16)
+    for (const offset of [-16, 16]) {
+      const px = axis === 'x' ? x + offset : x
+      const py = axis === 'y' ? y + offset : y
+      assert.ok(!data.hitboxes.some(box => box.z === 0 && box.x < px + 12 && box.x + box.width > px &&
+        box.y < py + 12 && box.y + box.height > py))
+      npc[axis].set(axis === 'x' ? px : py)
+      const back = axis === 'x' ? (offset > 0 ? Move.left(16) : Move.right(16))
+        : (offset > 0 ? Move.up(16) : Move.down(16))
+      assert.deepEqual(step(npc), back)
+    }
+    let dialogue
+    await entry.event.onAction.call(npc, { playSound() {}, showText(text, options) { dialogue = { text, options } } })
+    assert.ok(dialogue.text)
+    assert.equal(dialogue.options.speaker, speaker)
+    assert.equal(dialogue.options.talkWith, npc)
+  }
 })

@@ -1,7 +1,7 @@
 import { defineModule } from "@rpgjs/common";
 import { RpgServer } from "@rpgjs/server";
 import { player } from './player'
-import { Npc, Sign, TiledNpc } from "./event";
+import { Npc, Sign, TiledNpc, WalkingNpc } from "./event";
 import { getAccount } from "./accounts";
 import { registerSessionServer } from './sessions';
 
@@ -57,6 +57,11 @@ export default defineModule<RpgServer>({
         Sign('PlayersHouseSign', 'Your house'),
         Sign('RivalsHouseSign', "Your rival's house"),
         Sign('TownSign', 'Welcome to Pallet Town!'),
+        Sign('Route1Sign', 'ROUTE 1\nPALLET TOWN - VIRIDIAN CITY'),
+        WalkingNpc('LOCALID_ROUTE1_MART_CLERK', 'ulrikke', 'Poké Mart Clerk',
+          'I work at the Poké Mart in Viridian City. Follow this road north and come visit us!', 'y'),
+        WalkingNpc('LOCALID_ROUTE1_BOY', 'hero', 'Boy',
+          'See those ledges? I take the long way around them on my way north!', 'x'),
         Sign('TrainerTips', 'Trainer Tips: Visit Professor Oak before heading north to Route 1.')
       ]
     },
