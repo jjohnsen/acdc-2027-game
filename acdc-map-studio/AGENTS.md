@@ -81,6 +81,8 @@ Zoom belongs to the game viewport. Use the following layer order.
 | Events | Object | Required actor layer. Keep opacity above zero. Export makes it visible so RPGJS draws the player |
 | Foreground | Tile | Canopies and other art above actors |
 
+- Separate overlapping artwork into foreground tiles. Keep walkable ground beneath and collision on solid bases.
+
 Keep NPC, Warp, Trigger, Sign and Spawn markers as named points on Events.
 Mark destinations and IDs with custom properties. Use the exact point name
 in `TiledNpc`, `WalkingNpc` and `Sign` registrations in

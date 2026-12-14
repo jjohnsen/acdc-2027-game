@@ -34,7 +34,8 @@ positions as the top-left corner. To center an NPC on a 16 × 16 tile, use
 well as terrain. An overlap can push the player off `start` on the first tick.
 Check both ends of a walking NPC's path and verify it resumes after dialogue.
 
-After expanding a map, check a fresh login **before moving**. Compare the
+Verify player position, camera and nearby events before moving after login or map transfers.
+Compare the
 first settled player position with `start` and check nearby NPCs and signs
 in the room's `sync` messages. RPGJS can send the first chunks before it
 teleports the player to the named spawn. If events appear only after moving
@@ -47,8 +48,7 @@ is in the fourth row, which is why the current `loadRadius` is 3.
 Follow the [shared preview workflow](../AGENTS.md#shared-local-preview).
 Run `node dev.mjs status` from the repo root before any browser checks.
 
-Run `npm run build` from this directory after changing client code or public
-assets when testing via Wrangler at [localhost:8787](http://localhost:8787/).
+Rebuild after changing client code or assets. Verify identical asset contents across active preview servers.
 The worker serves `dist/client`. If a new asset URL returns HTML with status
 200, reload the local worker's asset list and check the exact URL and MIME
 type again. Restarting Wrangler refreshes the list. In the local Linux
