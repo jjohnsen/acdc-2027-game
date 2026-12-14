@@ -13,8 +13,12 @@ export const palletTown = {
                 "I once deleted a production database. Now I enjoy hobbies with fewer permissions."
             ]),
 
-        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Professor Oak',
-            "Hello, challenger! Welcome to ACDC! Visit my lab before heading north. Every developer needs a starter!"),
+        TiledNpc('LOCALID_PALLET_PROF_OAK', 'thoms.s', 'Professor Oak', player => {
+            const partner = player.starter()
+            return partner
+                ? `You and ${partner} are all set! Head north along Route 1 toward Viridian City.`
+                : "Hello, challenger! Welcome to ACDC! Visit my lab before heading north. Every developer needs a starter!"
+        }),
 
         Warp('MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB', 'oaks-lab', { x: 98, y: 178 }),
         ...[16, 17, 18, 19].map(x =>

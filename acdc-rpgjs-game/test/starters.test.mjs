@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { tsImport } from 'tsx/esm/api'
 
 const { starters, chooseStarter, oakGreeting } = await tsImport('../src/modules/main/starters.ts', import.meta.url)
+const { palletTown } = await tsImport('../src/modules/main/maps/pallet-town.ts', import.meta.url)
 
 function challenger(answer) {
     let partner = ''
@@ -52,4 +53,18 @@ test('each ball gives two challengers independent choices and ordered reactions'
             assert.equal(player.starter(), starter.name)
         }
     }
+})
+
+test('Pallet Town Professor Oak changes dialogue after choosing a starter', async () => {
+    const oak = palletTown.events.find(entry => entry.id === 'LOCALID_PALLET_PROF_OAK')
+    const player = challenger('Yes')
+    player.playSound = () => {}
+
+    await oak.event.onAction.call({}, player)
+    assert.match(player.dialogue.at(-1).message, /Visit my lab/)
+
+    player.starter.set('Bulbasaur')
+    await oak.event.onAction.call({}, player)
+    assert.match(player.dialogue.at(-1).message, /Bulbasaur/)
+    assert.match(player.dialogue.at(-1).message, /Viridian City/)
 })
