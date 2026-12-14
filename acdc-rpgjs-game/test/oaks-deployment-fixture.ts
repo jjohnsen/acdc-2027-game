@@ -1,5 +1,6 @@
 export { PlayerProgressObject } from '../src/entries/player-progress'
-export { registerProgressServer, progressStore, applyProgress } from '../src/modules/main/player-progress'
-export { onMartClerkAction, onOakAction, isCodexUnlocked } from '../src/modules/main/quests/oaks-deployment'
+export { registerProgressServer, progressStore, applyProgress, getQuestStage } from '../src/modules/main/player-progress'
+export { oaksDeployment, onMartClerkAction, onOakAction, isCodexUnlocked } from '../src/modules/main/quests/oaks-deployment'
+export { questVariableKey } from '../src/modules/main/quests'
 export { player as playerHooks } from '../src/modules/main/player'
 export { default as moduleServer } from '../src/modules/main/server'

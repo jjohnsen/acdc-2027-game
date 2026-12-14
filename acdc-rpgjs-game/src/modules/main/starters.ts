@@ -47,7 +47,14 @@ export async function chooseStarter(player: RpgPlayer, starter: Starter) {
 
     const store = progressStore(player)
     if (store) {
-        const progress = await store.selectStarter(starter.name)
+        let progress
+        try {
+            progress = await store.selectStarter(starter.name)
+        } catch (error) {
+            console.error(`[STARTERS] Failed to persist starter for ${player.id}:`, error)
+            await player.showText('Starter registration is temporarily unavailable. Please try again.')
+            return
+        }
         applyProgress(player, progress)
         if (progress.starter !== starter.name) {
             await player.showText(`Your partner is ${progress.starter}. Leave this one for another Challenger!`)

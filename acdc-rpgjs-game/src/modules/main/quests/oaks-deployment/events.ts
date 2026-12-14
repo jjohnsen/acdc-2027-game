@@ -1,12 +1,16 @@
-import type { RpgPlayer } from '@rpgjs/server'
+import type { RpgEvent, RpgPlayer } from '@rpgjs/server'
 import { dialogue } from './dialogue'
-import { oaksDeployment } from './index'
-import { applyProgress, progressStore } from '../../player-progress'
+import { oaksDeployment } from './definition'
+import { applyProgress, getQuestStage, progressStore } from '../../player-progress'
 
 const interacting = new WeakSet<RpgPlayer>()
 
-async function showLines(player: RpgPlayer, lines: readonly string[], speaker?: string) {
-    for (const line of lines) await player.showText(line, speaker ? { speaker } : undefined)
+async function showLines(
+    player: RpgPlayer,
+    lines: readonly string[],
+    options?: { speaker?: string, talkWith?: RpgEvent }
+) {
+    for (const line of lines) await player.showText(line, options)
 }
 
 export async function onMartClerkAction(player: RpgPlayer) {
@@ -18,8 +22,14 @@ export async function onMartClerkAction(player: RpgPlayer) {
             await player.showText(dialogue.clerk.unavailable, { speaker: 'Poké Mart Clerk' })
             return
         }
-        applyProgress(player, await store.read())
-        const stage = player.oaksDeployment()
+        try {
+            applyProgress(player, await store.read())
+        } catch (error) {
+            console.error(`[OAKS DEPLOYMENT] Failed to read progress for ${player.id}:`, error)
+            await player.showText(dialogue.clerk.unavailable, { speaker: 'Poké Mart Clerk' })
+            return
+        }
+        const stage = getQuestStage(player, oaksDeployment.id)
         if (stage === oaksDeployment.stages[2]) {
             await player.showText(dialogue.clerk.completed, { speaker: 'Poké Mart Clerk' })
         } else if (stage === oaksDeployment.stages[1]) {
@@ -29,30 +39,47 @@ export async function onMartClerkAction(player: RpgPlayer) {
                 await player.showText(dialogue.clerk.prerequisite, { speaker: 'Poké Mart Clerk' })
                 return
             }
-            await showLines(player, dialogue.clerk.initial, 'Poké Mart Clerk')
-            if (!player.starter() || player.oaksDeployment() !== oaksDeployment.stages[0]) return
-            const result = await store.advance(oaksDeployment.stages[0], oaksDeployment.stages[1])
-            applyProgress(player, result)
-            if (result.changed) await showLines(player, dialogue.clerk.received)
+            await showLines(player, dialogue.clerk.initial, { speaker: 'Poké Mart Clerk' })
+            if (!player.starter() || getQuestStage(player, oaksDeployment.id) !== oaksDeployment.stages[0]) return
+            try {
+                const result = await store.advance(oaksDeployment.id, oaksDeployment.stages[0], oaksDeployment.stages[1])
+                applyProgress(player, result)
+                if (result.changed) await showLines(player, dialogue.clerk.received)
+            } catch (error) {
+                console.error(`[OAKS DEPLOYMENT] Failed to advance progress for ${player.id}:`, error)
+                await player.showText(dialogue.clerk.unavailable, { speaker: 'Poké Mart Clerk' })
+            }
         }
     } finally {
         interacting.delete(player)
     }
 }
 
-export async function onOakAction(player: RpgPlayer): Promise<boolean> {
+export async function onOakAction(player: RpgPlayer, talkWith?: RpgEvent): Promise<boolean> {
     if (interacting.has(player)) return true
     interacting.add(player)
     try {
         const store = progressStore(player)
         if (!store) return false
-        applyProgress(player, await store.read())
-        if (player.oaksDeployment() !== oaksDeployment.stages[1]) return false
-        await showLines(player, dialogue.oak.delivery, 'Professor Oak')
-        if (player.oaksDeployment() !== oaksDeployment.stages[1]) return true
-        const result = await store.advance(oaksDeployment.stages[1], oaksDeployment.stages[2])
-        applyProgress(player, result)
-        if (result.changed) await showLines(player, dialogue.oak.reward)
+        try {
+            applyProgress(player, await store.read())
+        } catch (error) {
+            console.error(`[OAKS DEPLOYMENT] Failed to read progress for ${player.id}:`, error)
+            return false
+        }
+        if (getQuestStage(player, oaksDeployment.id) !== oaksDeployment.stages[1]) return false
+        player.playSound?.('rpgjs-ui-confirm', { volume: 0.35 })
+        await showLines(player, dialogue.oak.delivery, talkWith
+            ? { speaker: 'Professor Oak', talkWith }
+            : { speaker: 'Professor Oak' })
+        if (getQuestStage(player, oaksDeployment.id) !== oaksDeployment.stages[1]) return true
+        try {
+            const result = await store.advance(oaksDeployment.id, oaksDeployment.stages[1], oaksDeployment.stages[2])
+            applyProgress(player, result)
+            if (result.changed) await showLines(player, dialogue.oak.reward)
+        } catch (error) {
+            console.error(`[OAKS DEPLOYMENT] Failed to complete quest for ${player.id}:`, error)
+        }
         return true
     } finally {
         interacting.delete(player)

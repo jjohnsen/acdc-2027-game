@@ -9,6 +9,7 @@ export { PlayerProgressObject } from './player-progress';
 
 interface Env extends Record<string, unknown> {
     RPGJS_ROOMS: DurableObjectNamespace;
+    PLAYER_PROGRESS: DurableObjectNamespace;
     RPGJS_MAP_UPDATE_TOKEN: string;
     ASSETS: { fetch(request: Request): Promise<Response> };
 }

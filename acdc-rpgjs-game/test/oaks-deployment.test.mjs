@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { tsImport } from 'tsx/esm/api'
 
-const { PlayerProgressObject, registerProgressServer, progressStore, applyProgress,
-    onMartClerkAction, onOakAction, isCodexUnlocked, playerHooks, moduleServer } = await tsImport('./oaks-deployment-fixture.ts', import.meta.url)
+const { PlayerProgressObject, registerProgressServer, progressStore, applyProgress, getQuestStage,
+    oaksDeployment, questVariableKey, onMartClerkAction, onOakAction, isCodexUnlocked, playerHooks, moduleServer } = await tsImport('./oaks-deployment-fixture.ts', import.meta.url)
 
 function makeStorage() {
     let value
@@ -20,15 +20,18 @@ function makeStorage() {
     return storage
 }
 
-function setup() {
+function setup({ failStorage = false } = {}) {
     const databases = new Map()
     const namespace = {
         idFromName: id => id,
         get(id) {
             if (!databases.has(id)) databases.set(id, makeStorage())
             return {
-                fetch: (url, options) => new PlayerProgressObject({ storage: databases.get(id) })
-                    .fetch(new Request(url, options))
+                fetch: (url, options) => {
+                    if (failStorage) return Promise.resolve(new Response('Storage error', { status: 500 }))
+                    return new PlayerProgressObject({ storage: databases.get(id) })
+                        .fetch(new Request(url, options))
+                }
             }
         }
     }
@@ -41,64 +44,76 @@ function setup() {
             get.set = next => { value = next }
             return get
         }
+        const variables = new Map()
         const dialogue = []
-        return { id, room, starter: signal(''), oaksDeployment: signal('not-started'), dialogue,
-            async showText(message) { dialogue.push(message) } }
+        return {
+            id,
+            room,
+            starter: signal(''),
+            getVariable: key => variables.get(key),
+            setVariable: (key, value) => { variables.set(key, value) },
+            dialogue,
+            async showText(message, options) { dialogue.push(message); this.lastTextOptions = options }
+        }
     }
     return { player }
 }
 
-test('quest stages persist per account and route dialogue without duplicate rewards', async () => {
+test('quest stages persist per account in player variables and route dialogue without duplicate rewards', async () => {
     const { player } = setup()
     const first = player('first')
     const second = player('second')
     await onMartClerkAction(first)
     assert.match(first.dialogue[0], /starter Pokémon/)
-    assert.equal(first.oaksDeployment(), 'not-started')
+    assert.equal(getQuestStage(first, oaksDeployment.id), 'not-started')
     assert.equal(await onOakAction(first), false)
 
     applyProgress(first, await progressStore(first).selectStarter('Bulbasaur'))
     await Promise.all([onMartClerkAction(first), onMartClerkAction(first)])
-    assert.equal(first.oaksDeployment(), 'collected')
+    assert.equal(getQuestStage(first, oaksDeployment.id), 'collected')
+    assert.equal(first.getVariable(questVariableKey(oaksDeployment.id)), 'collected')
     assert.equal(first.dialogue.filter(line => line === "OAK'S DEPLOYMENT PACKAGE").length, 1)
     await onMartClerkAction(first)
     assert.match(first.dialogue.at(-1), /Still carrying/)
-    assert.equal(second.oaksDeployment(), 'not-started')
+    assert.equal(getQuestStage(second, oaksDeployment.id), 'not-started')
 
     const reconnected = player('first')
     applyProgress(reconnected, await progressStore(reconnected).read())
     assert.equal(reconnected.starter(), 'Bulbasaur')
-    assert.equal(reconnected.oaksDeployment(), 'collected')
+    assert.equal(getQuestStage(reconnected, oaksDeployment.id), 'collected')
     await Promise.all([onOakAction(first), onOakAction(reconnected)])
     const saved = await progressStore(first).read()
-    assert.equal(saved.oaksDeployment, 'completed')
-    assert.equal(isCodexUnlocked(saved.oaksDeployment), true)
+    assert.equal(saved.quests[oaksDeployment.id], 'completed')
+    assert.equal(isCodexUnlocked(saved.quests[oaksDeployment.id]), true)
     assert.equal([...first.dialogue, ...reconnected.dialogue].filter(line => line === 'You received the ACDC CODEX!').length, 1)
     assert.equal(await onOakAction(first), false)
     await onMartClerkAction(first)
     assert.match(first.dialogue.at(-1), /pipeline is finally green/)
-    assert.equal((await progressStore(second).read()).oaksDeployment, 'not-started')
+    assert.equal((await progressStore(second).read()).quests[oaksDeployment.id], 'not-started')
 })
 
-test('storage validates prerequisites and only advances once under concurrent connections', async () => {
+test('storage validates quest ids, prerequisites, and only advances once under concurrent connections', async () => {
     const { player } = setup()
     const first = progressStore(player('same'))
     const second = progressStore(player('same'))
-    assert.equal((await first.advance('not-started', 'collected')).changed, false)
-    await assert.rejects(first.advance('not-started', 'completed'))
+    assert.equal((await first.advance(oaksDeployment.id, 'not-started', 'collected')).changed, false)
+    await assert.rejects(first.advance(oaksDeployment.id, 'not-started', 'completed'))
+    await assert.rejects(first.advance('unknown-quest', 'not-started', 'collected'))
     await first.selectStarter('Charmander')
     const starts = await Promise.all([
-        first.advance('not-started', 'collected'), second.advance('not-started', 'collected')
+        first.advance(oaksDeployment.id, 'not-started', 'collected'),
+        second.advance(oaksDeployment.id, 'not-started', 'collected')
     ])
     assert.equal(starts.filter(result => result.changed).length, 1)
     const finishes = await Promise.all([
-        first.advance('collected', 'completed'), second.advance('collected', 'completed')
+        first.advance(oaksDeployment.id, 'collected', 'completed'),
+        second.advance(oaksDeployment.id, 'collected', 'completed')
     ])
     assert.equal(finishes.filter(result => result.changed).length, 1)
-    assert.equal((await second.read()).oaksDeployment, 'completed')
+    assert.equal((await second.read()).quests[oaksDeployment.id], 'completed')
 })
 
-test('the menu exposes the codex only after completion', async () => {
+test('the menu exposes the codex only after completion and falls back cleanly on storage failure', async () => {
     const { player } = setup()
     const challenger = player('menu')
     challenger.callMainMenu = options => { challenger.menu = options }
@@ -110,12 +125,20 @@ test('the menu exposes the codex only after completion', async () => {
     await playerHooks.onInput(challenger, { action: 'escape' })
     assert.equal(challenger.menu.entries[0].id, 'acdc-codex')
     assert.equal(challenger.menu.entries[0].panel.list[0].title, 'Squirtle')
+
+    const degraded = setup({ failStorage: true }).player('degraded')
+    degraded.starter.set('Squirtle')
+    degraded.setVariable(questVariableKey(oaksDeployment.id), 'completed')
+    degraded.callMainMenu = options => { degraded.menu = options }
+    await playerHooks.onInput(degraded, { action: 'escape' })
+    assert.equal(degraded.menu.entries[0].id, 'acdc-codex')
+    await onMartClerkAction(degraded)
+    assert.match(degraded.dialogue.at(-1), /unavailable/)
 })
 
 test('existing counter and Oak Tiled events route to the quest', async () => {
     const { player } = setup()
     const challenger = player('routing')
-    challenger.cloudTrial = () => ''
     challenger.playSound = () => {}
     challenger.x = () => 16
     challenger.y = () => 0
@@ -124,9 +147,9 @@ test('existing counter and Oak Tiled events route to the quest', async () => {
     const event = (map, id) => moduleServer.maps.find(entry => entry.id === map).events.find(entry => entry.id === id).event
     const position = { x: () => 0, y: () => 0 }
     await event('viridian-city-mart', 'MartCounter').onAction.call(position, challenger)
-    assert.equal(challenger.oaksDeployment(), 'collected')
+    assert.equal(getQuestStage(challenger, oaksDeployment.id), 'collected')
     await event('oaks-lab', 'LOCALID_OAKS_LAB_PROF_OAK').onAction.call(position, challenger)
-    assert.equal(challenger.oaksDeployment(), 'completed')
+    assert.equal(getQuestStage(challenger, oaksDeployment.id), 'completed')
     assert.ok(challenger.dialogue.includes('You received the ACDC CODEX!'))
     await event('oaks-lab', 'LOCALID_OAKS_LAB_PROF_OAK').onAction.call(position, challenger)
     assert.match(challenger.dialogue.at(-1), /Squirtle/)

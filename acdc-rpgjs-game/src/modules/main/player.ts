@@ -10,17 +10,14 @@ import { getTeam } from './teams'
 import { configureSessionManagement } from './sessions'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
-import type { CloudTrial } from './marketplace'
-import { isCodexUnlocked, oaksDeployment, type OaksDeploymentStage } from './quests/oaks-deployment'
-import { applyProgress, progressStore } from './player-progress'
+import { isCodexUnlocked, oaksDeployment } from './quests/oaks-deployment'
+import { applyProgress, getQuestStage, progressStore } from './player-progress'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
 declare module '@rpgjs/server' {
     interface RpgPlayer {
         starter: RpgWritableSignal<StarterName | ''>
-        oaksDeployment: RpgWritableSignal<OaksDeploymentStage>
-        cloudTrial: RpgWritableSignal<CloudTrial | ''>
         role: RpgWritableSignal<Role | ''>
         teamId: RpgWritableSignal<string>
         teamName: RpgWritableSignal<string>
@@ -34,16 +31,6 @@ export const player: RpgPlayerHooks = {
     // account and team information in the player savegame.
     // https://v5.rpgjs.dev/hooks/server-player-hooks
     props: {
-        oaksDeployment: {
-            $default: oaksDeployment.stages[0],
-            $syncWithClient: false,
-            $permanent: true
-        },
-        cloudTrial: {
-            $default: '',
-            $syncWithClient: false,
-            $permanent: true
-        },
         starter: {
             $default: '',
             $syncWithClient: false,
@@ -85,11 +72,15 @@ export const player: RpgPlayerHooks = {
 
         const store = progressStore(player)
         if (store) {
-            let progress = await store.read()
-            if (!progress.starter && player.starter()) {
-                progress = await store.selectStarter(player.starter() as StarterName)
+            try {
+                let progress = await store.read()
+                if (!progress.starter && player.starter()) {
+                    progress = await store.selectStarter(player.starter() as StarterName)
+                }
+                applyProgress(player, progress)
+            } catch (error) {
+                console.error(`[PLAYER PROGRESS] Failed to hydrate progress for ${player.id}:`, error)
             }
-            applyProgress(player, progress)
         }
 
         player.name = account.name
@@ -170,9 +161,15 @@ export const player: RpgPlayerHooks = {
         }
         if (action === 'escape') {
             const store = progressStore(player)
-            if (store) applyProgress(player, await store.read())
+            if (store) {
+                try {
+                    applyProgress(player, await store.read())
+                } catch (error) {
+                    console.error(`[PLAYER PROGRESS] Failed to refresh progress for ${player.id}:`, error)
+                }
+            }
             player.callMainMenu({
-                entries: isCodexUnlocked(player.oaksDeployment()) ? [{
+                entries: isCodexUnlocked(getQuestStage(player, oaksDeployment.id)) ? [{
                     id: 'acdc-codex',
                     label: 'ACDC Codex',
                     before: 'exit',

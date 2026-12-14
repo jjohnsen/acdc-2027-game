@@ -26,9 +26,10 @@ const offers = [
 
 export type CloudTrial = typeof offers[number]['name']
 const speaker = 'Poké Mart Clerk'
+const activeTrials = new WeakMap<RpgPlayer, CloudTrial>()
 
 async function welcome(player: RpgPlayer) {
-    const trial = player.cloudTrial()
+    const trial = activeTrials.get(player)
     const tip = trial
         ? `Try ${trial} at the terminal above me or swap it at the middle shelf.`
         : 'Face the middle shelf from the left to pick a free trial. Test it at the terminal just above this counter.'
@@ -37,7 +38,7 @@ async function welcome(player: RpgPlayer) {
 }
 
 async function runDemo(player: RpgPlayer) {
-    const trial = offers.find(offer => offer.name === player.cloudTrial())
+    const trial = offers.find(offer => offer.name === activeTrials.get(player))
     await player.showText(trial ? trial.name + ' demo\n' + trial.demo
         : 'Demo terminal\nPick a free cloud trial from the middle shelf first.', { fullWidth: true })
 }
@@ -59,7 +60,7 @@ export function marketplaceEvents() {
         Inspect('MartCounter', welcome),
         Inspect('MartTerminal', runDemo),
         ...offers.map(offer => Inspect(offer.shelf, async player => {
-            const active = player.cloudTrial()
+            const active = activeTrials.get(player)
             if (active === offer.name) return runDemo(player)
             const prompt = active ? `Swap ${active} for this trial?` : 'Try it for free?'
             const choice = await player.showChoices(
@@ -68,7 +69,7 @@ export function marketplaceEvents() {
                 { fullWidth: true }
             )
             if (choice?.value !== 'try') return
-            player.cloudTrial.set(offer.name)
+            activeTrials.set(player, offer.name)
             await player.showText(`${offer.name} is ready! Try the demo at the terminal above the counter.`, { speaker })
         })),
         WalkingNpc('MartYoungster', 'hero', 'Junior Developer',

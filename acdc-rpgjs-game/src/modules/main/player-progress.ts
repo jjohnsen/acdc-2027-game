@@ -1,16 +1,26 @@
 import type { RpgPlayer, RpgServerEngine } from '@rpgjs/server'
 import type { StarterName } from './starters'
-import type { OaksDeploymentStage } from './quests/oaks-deployment'
+import {
+    quests,
+    questVariableKey,
+    type QuestId,
+    type QuestProgress,
+    type QuestStage
+} from './quests'
 
 export interface PlayerProgress {
     starter: StarterName | ''
-    oaksDeployment: OaksDeploymentStage
+    quests: QuestProgress
 }
 
 export interface PlayerProgressStore {
     read(): Promise<PlayerProgress>
     selectStarter(starter: StarterName): Promise<PlayerProgress>
-    advance(expected: OaksDeploymentStage, next: OaksDeploymentStage): Promise<PlayerProgress & { changed: boolean }>
+    advance<TId extends QuestId>(
+        questId: TId,
+        expected: QuestStage<TId>,
+        next: QuestStage<TId>
+    ): Promise<PlayerProgress & { changed: boolean }>
 }
 
 const stores = new WeakMap<object, DurableObjectNamespace>()
@@ -35,11 +45,22 @@ export function progressStore(player: RpgPlayer): PlayerProgressStore | undefine
     return {
         read: () => request(),
         selectStarter: starter => request({ action: 'starter', starter }),
-        advance: (expected, next) => request({ action: 'advance', expected, next })
+        advance: (questId, expected, next) => request({ action: 'advance', questId, expected, next })
     }
+}
+
+export function getQuestStage<TId extends QuestId>(player: RpgPlayer, questId: TId): QuestStage<TId> {
+    const value = player.getVariable<string>(questVariableKey(questId))
+    const stages = quests[questId].stages as readonly string[]
+    return (value && stages.includes(value) ? value : stages[0]) as QuestStage<TId>
 }
 
 export function applyProgress(player: RpgPlayer, progress: PlayerProgress) {
     player.starter.set(progress.starter)
-    player.oaksDeployment.set(progress.oaksDeployment)
+    for (const questId of Object.keys(quests) as QuestId[]) {
+        const stage = progress.quests[questId] ?? quests[questId].stages[0]
+        if (player.getVariable(questVariableKey(questId)) !== stage) {
+            player.setVariable(questVariableKey(questId), stage)
+        }
+    }
 }

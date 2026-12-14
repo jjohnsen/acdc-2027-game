@@ -324,9 +324,7 @@ test('Cloud Marketplace links both maps and keeps the counter, shelves and exits
   }
 
   function shopper() {
-    let trial = ''
     return {
-      cloudTrial: Object.assign(() => trial, { set(value) { trial = value } }),
       playSound() {}, showText(text) { this.text = text; (this.messages ??= []).push(text) },
       showChoices(_, choices) { return choices.find(c => c.value === this.answer) },
       async face(name, direction) {
@@ -343,15 +341,15 @@ test('Cloud Marketplace links both maps and keeps the counter, shelves and exits
   await first.face('MartCounter', 'left')
   assert.match(first.messages[0], /Cloud Marketplace/)
   await first.face('StorageShelf', 'right')
-  assert.equal(first.cloudTrial(), '')
+  await first.face('MartTerminal', 'left')
+  assert.match(first.text, /Pick a free cloud trial/)
   first.answer = 'try'
   for (const [shelf, trial] of [['StorageShelf', 'Cloud Storage'], ['ComputeShelf', 'Cloud Compute'], ['QueueShelf', 'Message Queue']]) {
     await first.face(shelf, 'right')
-    assert.equal(first.cloudTrial(), trial)
+    assert.ok(first.text.includes(trial + ' is ready!'))
     await first.face('MartTerminal', 'left')
     assert.ok(first.text.includes(trial + ' demo'))
   }
-  assert.equal(second.cloudTrial(), '')
   await second.face('MartTerminal', 'left')
   assert.match(second.text, /Pick a free cloud trial/)
 })

@@ -12,7 +12,7 @@ import { registerProgressServer } from './player-progress';
 const oak = TiledNpc('LOCALID_OAKS_LAB_PROF_OAK', 'thoms.s', 'Professor Oak', oakGreeting)
 const oakGreetingAction = oak.event.onAction
 oak.event.onAction = async function (player, input) {
-  if (!await onOakAction(player)) await oakGreetingAction?.call(this, player, input)
+  if (!await onOakAction(player, this)) await oakGreetingAction?.call(this, player, input)
 }
 
 export default defineModule<RpgServer>({
