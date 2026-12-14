@@ -1,9 +1,10 @@
+import { publish } from './publish.mjs'
 import { execFileSync } from 'node:child_process'
 import { claimWatcher } from './watcher.mjs'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdtempSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs'
+import { lstatSync, mkdtempSync, readFileSync, rmSync, watch, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { basename, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const studio = resolve(import.meta.dirname, '..')
@@ -167,41 +168,6 @@ function stage(root, temp, { files, maps, tilesets, images }) {
     outputs.set(name, Buffer.from(xml))
   }
   return outputs
-}
-
-// Write dependencies before maps. Prepare all replacements first and roll
-// back earlier renames if Windows refuses a later one (e.g. a file lock).
-function publish(temp, output, outputs, checkOnly) {
-  const changes = []
-  for (const [name, bytes] of outputs) {
-    const target = join(output, name)
-    const staged = join(temp, name)
-    const backup = staged + '.bak'
-    if (existsSync(target)) {
-      check(lstatSync(target).isFile(), 'Cannot replace ' + target)
-      const prior = readFileSync(target)
-      if (bytes.equals(prior)) continue
-      writeFileSync(backup, prior)
-    }
-    writeFileSync(staged, bytes)
-    changes.push({ staged, target, backup })
-  }
-  const applied = []
-  if (!checkOnly) {
-    try {
-      for (const change of changes) {
-        renameSync(change.staged, change.target)
-        applied.push(change)
-      }
-    } catch (error) {
-      for (const { target, backup } of applied.reverse()) {
-        if (existsSync(backup)) renameSync(backup, target)
-        else rmSync(target)
-      }
-      throw error
-    }
-  }
-  return changes.map(({ target }) => basename(target))
 }
 
 export function syncMaps({ root = studio, output = join(game, 'src/tiled'), checkOnly = false } = {}) {

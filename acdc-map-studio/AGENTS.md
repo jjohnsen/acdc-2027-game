@@ -6,6 +6,61 @@ owns **only** the configured TMX, TSX and PNG copies in
 `../acdc-rpgjs-game/src/tiled/`. Never edit those copies by hand. The XML
 files beside Studio sources are old exports and are not inputs.
 
+## Import a FireRed map
+
+Use Node 22.19 or newer. Place the FireRed source checkout under
+`acdc-map-studio/reference/pokefirered/`. This directory is ignored by Git.
+The importer reads the original files in `data/maps/`, `data/layouts/` and
+`data/tilesets/`. It needs no ROM, ARM toolchain, compiled graphics or npm
+dependencies. The separate export step still needs Tiled and the game dependencies.
+
+From the repository root, enter Studio and use the exact folder name from
+`reference/pokefirered/data/maps/`. Save any open Tiled edits first.
+
+```bash
+cd acdc-map-studio
+npm run import:firered -- ViridianCity
+```
+
+This creates `maps/viridian-city.tmj`, `tilesets/viridian-city.tsj` and
+`assets/viridian-city.png` and registers them in `maps.config.json`.
+An unchanged import prints `Up to date` and leaves the files untouched.
+Reload changed assets in Tiled after importing.
+
+| Command from Studio | Effect |
+|---|---|
+| `npm run import:firered -- ViridianCity --check` | List pending changes without writing files. |
+| `npm run import:firered -- ViridianCity --out /tmp/city-preview` | Generate a separate Studio tree for comparison. |
+| `npm run import:firered -- ViridianCity --replace` | Regenerate changed terrain, collision, atlas and tileset metadata. Preserve the existing Events layer. |
+
+Existing assets that differ are protected by default. Review the preview before
+using `--replace` because it overwrites custom tile edits. A map with different
+dimensions or layer structure must be imported separately using `--out`.
+In particular, keep the combined Pallet Town and Route 1 map intact.
+
+The importer supports layouts using `gTileset_General`, including `Route2`,
+`ViridianForest` and `PewterCity`. It reads indexed 4-bit PNG sheets, external
+palettes, metatile layers, collision flags and elevation. Elevation 1 blocks walking.
+It includes the General flower animation. Other animated tiles use their static art.
+
+Fresh Viridian City imports recreate the named ACDC events and Route 1 exits.
+Other fresh imports create a provisional `start` point and markers for source
+objects, warps, signs and triggers. Check the spawn and review destinations.
+FireRed scripts and neighboring map connections require separate game logic.
+For new IDs, follow [Add a map](#add-a-map) to register the map in Vite and the
+game server and connect it to a playable route.
+
+Run `npm run export` from Studio to sync the assets. For the bundled Linux
+wrapper, use the command below from Studio.
+
+```bash
+TILED_EXE="$PWD/utils/tiled/tiled" npm run export
+TILED_EXE="$PWD/utils/tiled/tiled" npm test
+pnpm --dir ../acdc-rpgjs-game exec node --test test/tiled-collision.test.mjs
+```
+
+The reference-dependent tests skip when the local checkout is absent.
+
 ## Start a preview
 
 Use Node 22.19 or newer and the installed dependencies in the game checkout.

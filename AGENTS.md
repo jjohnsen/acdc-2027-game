@@ -16,6 +16,7 @@
 # Map Making
 
 - Read [`acdc-map-studio/AGENTS.md`](acdc-map-studio/AGENTS.md) for the full map workflow and RPGJS conventions.
+- For FireRed outdoor maps, use the [source importer](acdc-map-studio/AGENTS.md#import-a-firered-map). From the repo root run `npm --prefix acdc-map-studio run import:firered -- ViridianCity`. The importer reads the optional local source directly. No ROM or compiler is needed.
 - Edit source maps, tilesets, and images under `acdc-map-studio/`. The TMX/TSX copies in `acdc-rpgjs-game/src/tiled/` are generated; do not edit them by hand.
 - For Tiled MCP edits, use Studio-relative paths, read capabilities and current revisions, preview changes, then apply the pinned change set. Validate with `tiled_validate` and `tiled_render_preview`.
 - Run `npm --prefix acdc-map-studio run export` to validate and sync source assets into the game. Run `pnpm --dir acdc-rpgjs-game exec node --test test/tiled-collision.test.mjs` for Pallet Town collision and spawn coverage.

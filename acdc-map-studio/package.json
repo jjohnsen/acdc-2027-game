@@ -5,6 +5,7 @@
     "validate": "node scripts/maps.mjs --check",
     "export": "node scripts/maps.mjs",
     "watch": "node scripts/maps.mjs --watch",
-    "test": "node --test scripts/maps.test.mjs"
+    "test": "node --test scripts/maps.test.mjs scripts/import-firered.test.mjs",
+    "import:firered": "node scripts/import-firered.mjs"
   }
 }
