@@ -12,6 +12,12 @@ Use Node 22.19 or newer and the installed dependencies in the game checkout.
 The exporter uses Tiled's native CLI and the game's CanvasEngine parser.
 On Windows it looks for `C:\Program Files\Tiled\tiled.exe`. Set `TILED_EXE`
 to override the executable path. Studio needs no separate npm install.
+On Linux, if the local wrapper is present and Tiled is missing from PATH,
+run this from the repository root for a one-off export.
+
+```sh
+TILED_EXE="$PWD/acdc-map-studio/utils/tiled/tiled" npm --prefix acdc-map-studio run export
+```
 
 Confirm the current session can call `tiled_get_capabilities` before planning
 an MCP edit. If the tool is missing, check the local MCP config and built
@@ -42,7 +48,7 @@ Reuse running processes. Otherwise start these in separate terminals, in order.
    in that order. A failed conversion leaves the previous game files in place.
    Correct the source and save again. After a change, look for Vite's
    `maps republished` message. No changes means no republish.
-4. **Play at [localhost:5173](http://localhost:5173/).** Use the local player
+4. **Play at the URL Vite reports** (usually port 5173). Use the local player
    account and WASD. Check the sprite, foreground, walkable paths and blocked
    edges. Refresh after republish if the client still shows the previous map.
    Development starts at Pallet Town's `start` point with fixed 2x zoom.
@@ -75,11 +81,30 @@ Zoom belongs to the game viewport. Use the following layer order.
 
 Keep NPC, Warp, Trigger, Sign and Spawn markers as named points on Events.
 Mark destinations and IDs with custom properties. Use the exact point name
-in `TiledNpc` and `Sign` registrations in
+in `TiledNpc`, `WalkingNpc` and `Sign` registrations in
 [`server.ts`](../acdc-rpgjs-game/src/modules/main/server.ts).
 Pallet Town's named `start` point is used on entry. When resizing, check the
 preview for cropped cells and moved point objects, then verify entry and
 nearby warps and interactions in the exported map.
+
+## Extending Pallet Town
+
+Route 1 and town share `maps/pallet-town.tmj`. The current map is 36 × 60
+tiles with six forest columns on each side. For zero-based reference tiles,
+add 6 to x in both areas. Add 40 to y in town only. For example, the Route 1
+sign at (9, 31) lands on tile (15, 31), centered at pixel (248, 504).
+Check `data/maps/<area>/map.json` in the optional reference for objects,
+signs and triggers. Check `scripts.inc` for rewards and conditions.
+
+- Preview `resizeMap` by itself. Its offset moves existing tiles and objects
+  together. Check for cropped cells and out-of-bounds objects before applying.
+- With the current MCP tools, create named points first, then use the returned
+  object IDs in a fresh `updateObject` preview with `patch.properties.set`.
+  Adding a new entry to a TSJ's `tiles` array takes its own change set.
+- If a scale-2 preview exceeds the image limits, render smaller regions.
+  Include the join in one region and hide collision overlays to inspect artwork.
+- After export, check reachability across the join and verify
+  [spawn and NPC visibility](../acdc-rpgjs-game/AGENTS.md#spawn-and-npc-visibility).
 
 ## Animated tiles
 
@@ -107,14 +132,14 @@ when identical artwork must be walkable in one place and solid in another.
 Pallet Town's `Foreground Collision` layer is a visible red editor overlay at
 50% opacity. Its red tile uses `runtimeTile` to select a transparent tile in
 the same atlas during export. Both tiles have `collision: true` and tile
-`z: 1`. The 66 overlay cells mirror the blocking Foreground cells, and the
+`z: 1`. The overlay mirrors 66 blocking Foreground cells in town and 62 on Route 1. The
 layer's `z: -1` keeps those blockers at ground height.
 Keep it synchronized when changing Foreground collision. Keep the spawn clear
 and play-test both sides of a boundary.
 
 `Water Collision` uses the same overlay tile and ground-height setting for
 the 12 ocean tiles in southern Pallet Town.
-`Forest Collision` blocks the wooded strips to the west and east of town.
+`Forest Collision` blocks the wooded strips to the west and east of town and Route 1.
 When comparing with the optional FireRed reference, check both the static
 collision bits and elevation or terrain behavior. In FireRed, the elevation
 of the 12 ocean tiles stops ordinary walking. Compare RPGJS hitboxes at

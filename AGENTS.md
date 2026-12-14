@@ -11,4 +11,4 @@ For spritesheets, character accounts, NPC graphics, and browser checks, see
 
 ## Pallet Town Collision
 
-`Foreground Collision` is a red editor overlay at 50% opacity. Its 66 cells mirror the collidable cells in `Foreground`. Keep the two layers synchronized when changing blocking tiles. `Water Collision` uses the same setup for the 12 ocean tiles. The exporter swaps both overlays to a transparent tile in the same atlas.
+`Foreground Collision` is a red editor overlay at 50% opacity. It mirrors the collidable cells in `Foreground`, with 66 in town and 62 on Route 1. Keep the two layers synchronized when changing blocking tiles. `Water Collision` uses the same setup for the 12 ocean tiles. The exporter swaps both overlays to a transparent tile in the same atlas.
