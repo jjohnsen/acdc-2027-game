@@ -1,0 +1,30 @@
+/* ACDC 2027 design tokens. See README.md for when to use each one. */
+:root {
+    /* ACDC brand, from arcticclouddeveloperchallenge.net and the 2027 logo */
+    --acdc-navy: #102c52;
+    --acdc-slate: #314052;
+    --acdc-red: #d90000;
+    --acdc-red-hover: #ff1717;
+    --acdc-gold: #dda600;
+    --acdc-yellow: #ffca02;
+    --acdc-blue: #316eb5;
+    --acdc-blue-dark: #1d508c;
+    --acdc-snow: #f5f8fa;
+
+    /* FireRed field UI, as used in field-dialog.css and start-menu.css */
+    --field-dialog: #f7fbfa;
+    --field-dialog-ink: #26363e;
+    --field-dialog-edge: #526e78;
+    --field-dialog-highlight: #bdced5;
+    --field-sign: #fff3d4;
+    --field-sign-ink: #48312c;
+    --field-sign-edge: #94644b;
+    --field-sign-highlight: #d3a56e;
+    --field-menu: #ffffff;
+    --field-menu-ink: #626262;
+    --field-menu-shadow: #d5d5cd;
+
+    --font-brand: 'Space Grotesk', sans-serif;
+    --font-brand-heading: 'Inter', sans-serif;
+    --font-field: ui-monospace, 'Courier New', monospace;
+}

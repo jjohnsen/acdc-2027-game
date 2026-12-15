@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACDC 2027 design preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 var(--font-brand); color: #000; background: var(--acdc-snow); }
+section { padding: 48px max(24px, calc(50vw - 520px)); }
+h2 { margin: 0 0 24px; font: 700 32px/1.2 var(--font-brand-heading); color: var(--acdc-navy); }
+.navy { background: var(--acdc-navy); color: #fff; }
+.navy h2 { color: var(--acdc-gold); }
+.row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+
+.hero { min-height: 620px; display: grid; place-content: center; justify-items: center; gap: 24px; text-align: center; color: #fff;
+  background: linear-gradient(transparent 45%, var(--acdc-navy)), url(assets/art/hero-2027.png) center / cover; }
+.hero img { width: min(640px, 90vw); }
+.hero p { margin: 0; font-weight: 700; font-size: 20px; }
+
+.button { padding: 18px 40px; border: 0; background: var(--acdc-red); color: #fff; font: 700 12px/20px var(--font-brand); letter-spacing: 2px; text-transform: uppercase; }
+.button:hover { background: var(--acdc-red-hover); }
+.button:focus-visible { outline: 3px solid var(--acdc-yellow); outline-offset: 3px; }
+
+.swatch { width: 148px; font-size: 13px; line-height: 1.4; }
+.swatch i { display: block; height: 72px; margin-bottom: 8px; border: 1px solid #0003; }
+
+.box { width: min(640px, 100%); min-height: 112px; padding: 14px 18px; font: 600 16px/1.5 var(--font-field); border: 4px solid; }
+.dialog { background: var(--field-dialog); color: var(--field-dialog-ink); border-color: var(--field-dialog-edge); border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--field-dialog-highlight), 0 0 0 2px var(--field-dialog-ink); text-shadow: 1px 1px 0 var(--field-dialog-highlight); }
+.sign { background: var(--field-sign); color: var(--field-sign-ink); border-color: var(--field-sign-edge); border-radius: 2px;
+  box-shadow: inset 0 0 0 3px var(--field-sign-highlight), 0 0 0 2px var(--field-sign-ink); text-shadow: 1px 1px 0 var(--field-sign-highlight); }
+.photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.photos img { width: 100%; height: 170px; object-fit: cover; display: block; }
+</style>
+
+<section class="hero">
+  <img src="assets/logos/acdc-2027.svg" alt="ACDC 2027, Arctic Cloud Developer Challenge">
+  <p>21–24 January 2027 · Soria Moria, Oslo</p>
+  <button class="button">Start game</button>
+</section>
+
+<section>
+  <h2>ACDC colors</h2>
+  <div class="row" data-swatches="navy slate red red-hover gold yellow blue blue-dark snow" data-prefix="--acdc-"></div>
+</section>
+
+<section class="navy">
+  <h2>Brand panel</h2>
+  <p>Gold heading, white text and one red button on navy.</p>
+  <div class="row"><button class="button">Register your team</button><img src="assets/logos/acdc-logo.svg" alt="ACDC" width="220"></div>
+</section>
+
+<section>
+  <h2>FireRed field UI</h2>
+  <div class="row" style="margin-bottom:32px" data-swatches="dialog dialog-ink dialog-edge dialog-highlight sign sign-ink sign-edge sign-highlight menu-ink menu-shadow" data-prefix="--field-"></div>
+  <div class="row">
+    <div class="box dialog">OAK: Welcome to the Arctic Cloud Developer Challenge!</div>
+    <div class="box sign">PALLET TOWN<br>Where legends begin</div>
+  </div>
+</section>
+
+<section>
+  <h2>Photos</h2>
+  <div class="photos">
+    <img src="assets/photos/antlers-award.jpg" alt="The ACDC Antlers award">
+    <img src="assets/photos/venue-view.jpg" alt="View over Oslo from Soria Moria">
+    <img src="assets/photos/venue-group.jpg" alt="Participants in the snow above Oslo">
+    <img src="assets/photos/2026-team-planning-board.jpg" alt="A team planning at ACDC 2026">
+  </div>
+</section>
+
+<script>
+const styles = getComputedStyle(document.documentElement)
+for (const row of document.querySelectorAll('[data-swatches]')) {
+  for (const name of row.dataset.swatches.split(' ')) {
+    const token = row.dataset.prefix + name
+    row.insertAdjacentHTML('beforeend', `<div class="swatch"><i style="background:var(${token})"></i><b>${name}</b><br>${styles.getPropertyValue(token)}</div>`)
+  }
+}
+</script>
+</html>
