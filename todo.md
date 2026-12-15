@@ -1,6 +1,39 @@
 # TODO
 
-Paths are relative to `acdc-rpgjs-game/src/`.
+Paths are relative to `acdc-rpgjs-game/src/`, except `design/` and `acdc-rpgjs-game/`,
+which are in the repo root.
+
+## Current work
+
+### Bugs and polish
+
+- [ ] Style the login page and dialog after [design/README.md](design/README.md).
+- [ ] Add a favicon: a small Poké Ball like the one in our logo (`design/assets/logos/`).
+
+### Find out what happens when the client loses contact with the server
+
+Try any scenario. The developer server is free to use and stop for this.
+
+- [ ] Test short and long network loss, a server restart, and loss during dialogue, a map
+      change and a progress save.
+- [ ] Write down what the player sees, what the server does and what needs fixing.
+- [ ] Check that the player is removed after the timeout and restored on reconnect.
+
+### Stop server code from reaching the browser
+
+`acdc-rpgjs-game/test/build/production.test.mjs` already searches the client build for two
+server-only strings, but only `npm run check:full` runs it, and nothing runs that
+automatically.
+
+- [ ] Suggest how to make it a gate, for example in CI or before `npm run deploy`.
+- [ ] Suggest a check that catches any server module, not only those two strings.
+
+### Explain our progress storage
+
+We store progress in our own Durable Object (`entries/player-progress.ts`) instead of
+RPGJS save slots. It is small and works.
+
+- [ ] Explain the pros and cons of each, and whether to keep ours.
 
 ## Before launch
 
@@ -27,7 +60,6 @@ Any player can change their quest progress with `N` and see collisions with `M`.
 ## Session behavior to test
 
 - [ ] Closing the browser removes the player from the map.
-- [ ] Losing the network removes the player after the timeout, and reconnecting restores them.
 - [ ] Signing in from another browser never duplicates the player. Only sessions in the
       same room are replaced today.
 - [ ] Changing map leaves the player in one room only.
