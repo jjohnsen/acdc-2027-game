@@ -43,6 +43,7 @@ your last position. Styles update in place.
 | --- | --- |
 | Arrow keys | Move |
 | Space | Talk and confirm |
+| Enter | Confirm in the menu |
 | Escape | Menu or back |
 | C | Change sprite |
 | M | Cycle markers, collisions, both, off |

@@ -69,7 +69,7 @@
             }
         }
         if (id === 'save') return { title: 'SAVE', lines: ['Progress is saved automatically.'] }
-        if (id === 'option') return { title: 'OPTION', lines: ['Move: arrows / D-pad', 'Confirm: Space or A', 'Back: Esc, X or B'] }
+        if (id === 'option') return { title: 'OPTION', lines: ['Move: arrows / D-pad', 'Confirm: Space, Enter or A', 'Back: Esc, X or B'] }
         return null
     }
 
@@ -116,7 +116,7 @@
     const controls = signal({
         up: { repeat: true, bind: keyboardControls.up, throttle: 150, keyDown: () => move(-1) },
         down: { repeat: true, bind: keyboardControls.down, throttle: 150, keyDown: () => move(1) },
-        action: { bind: getKeyboardControlBind(keyboardControls.action), ...once(confirm) },
+        action: { bind: [getKeyboardControlBind(keyboardControls.action), 'enter'].flat(), ...once(confirm) },
         escape: { bind: keyboardControls.escape, ...once(back) },
         back: { bind: 'x', ...once(back) },
         gamepad: menuGamepadControls
