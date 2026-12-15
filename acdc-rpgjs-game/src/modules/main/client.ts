@@ -30,7 +30,19 @@ if (typeof window !== 'undefined') {
 }
 
 export default defineModule<RpgClient>({
-    sceneMap: { component: MapScene },
+    sceneMap: {
+        component: MapScene,
+        onChanges(scene, { partial }) {
+            // RPGJS 5.5.2 trusts only the first position after a map change. A late
+            // movement reply from the old room can then move the player back, which
+            // leaves them invisible. Trust every full position until the map is ready.
+            const engine = (scene as any).engine
+            const position = (partial as any)?.players?.[engine.playerId]
+            if (engine.mapTransitionInProgress && Number.isFinite(position?.x) && Number.isFinite(position?.y)) {
+                engine.awaitingTransferSpawnSync = true
+            }
+        }
+    },
     sprite: {
         components: { 'acdc:player-label': PlayerLabel },
         onInit(sprite) {
