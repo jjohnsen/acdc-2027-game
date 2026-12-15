@@ -207,6 +207,16 @@ test('progress overlay toggles via progress-overlay action and mutates PLAYER_PR
     assert.equal(guis.has(PROGRESS_OVERLAY_ID), false)
 })
 
+test('login takes the starter from storage, not from the restored player', async () => {
+    const { player } = setup()
+    const returning = Object.assign(player('player'), Object.fromEntries(
+        ['role', 'teamId', 'teamName', 'teamColor'].map(name => [name, { set() {} }])))
+    returning.starter.set('Squirtle')
+    await playerHooks.onAuthSuccess(returning, {})
+    assert.equal(returning.starter(), '')
+    assert.equal((await progressStore(returning).read()).starter, '')
+})
+
 test('login position matches the start point in Pallet Town', () => {
     const map = readFileSync(new URL('../src/tiled/pallet-town.tmx', import.meta.url), 'utf8')
     const start = map.match(/<object [^>]*name="start"[^>]*>/)[0]

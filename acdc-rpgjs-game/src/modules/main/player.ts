@@ -85,11 +85,8 @@ export const player: RpgPlayerHooks = {
         const store = progressStore(player)
         if (store) {
             try {
-                let progress = await store.read()
-                if (!progress.starter && player.starter()) {
-                    progress = await store.selectStarter(player.starter() as StarterName)
-                }
-                applyProgress(player, progress)
+                // Storage decides. RPGJS can restore an older starter with the player.
+                applyProgress(player, await store.read())
             } catch (error) {
                 console.error(`[PLAYER PROGRESS] Failed to hydrate progress for ${player.id}:`, error)
             }
