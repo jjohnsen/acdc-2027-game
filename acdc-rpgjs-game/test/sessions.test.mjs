@@ -176,7 +176,7 @@ test('authentication updates synchronized account signals without replacing them
 		}
 		assert.equal(player.role(), role)
 		assert.equal(player.teamId(), teamId)
-		hooks.onJoinMap(player, { id: 'simplemap' })
+		hooks.onJoinMap(player, { id: 'pallet-town' })
 		assert.equal(components[1].text, teamId ? '{teamName}' : '{role}')
 		assert.equal(components[1].options.fill, player.teamColor() || '#aaddff')
 	}

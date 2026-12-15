@@ -3,7 +3,7 @@ import serverModule from "../server";
 
 const target = process.env.RPGJS_PUBLISH_TARGET;
 const token = process.env.RPGJS_MAP_UPDATE_TOKEN;
-const mapIds = (process.env.RPGJS_MAP_IDS ?? "simplemap")
+const mapIds = (process.env.RPGJS_MAP_IDS ?? "")
   .split(",")
   .map((id) => id.trim())
   .filter(Boolean);

@@ -24,7 +24,7 @@ const closePreview = server => new Promise((resolve, reject) => {
   server.httpServer.close(error => error ? reject(error) : resolve())
 })
 
-test('production previews serve maps and the UI theme at root and subpath', async () => {
+test('production previews serve map images and the UI theme at root and subpath', async () => {
   const sourceHtml = await readFile(join(projectRoot, 'index.html'), 'utf8')
   assert.equal(sourceHtml.includes(oldThemePath), false)
   assert.equal(sourceHtml.includes(themePath), true)
@@ -44,7 +44,7 @@ test('production previews serve maps and the UI theme at root and subpath', asyn
         base: variant.base,
         build: { outDir, emptyOutDir: true }
       })
-      await access(join(outDir, 'map', 'simplemap.tmx'))
+      await access(join(outDir, 'map', 'pallet-town.png'))
 
       const server = await preview({
         root: projectRoot,
@@ -69,9 +69,9 @@ test('production previews serve maps and the UI theme at root and subpath', asyn
         const builtHtml = await indexResponse.text()
         assert.doesNotMatch(builtHtml, /node_modules\/@rpgjs\/ui-css/)
 
-        const mapResponse = await fetch(new URL(`${variant.route}map/simplemap.tmx`, origin))
+        const mapResponse = await fetch(new URL(`${variant.route}map/pallet-town.png`, origin))
         assert.equal(mapResponse.status, 200, `${variant.name} map status`)
-        assert.match(await mapResponse.text(), /<map\b/)
+        assert.match(mapResponse.headers.get('content-type') ?? '', /^image\/png\b/)
 
         const localStylesheets = stylesheetUrls(builtHtml, indexUrl)
         assert(localStylesheets.length > 0, `${variant.name} emitted no local stylesheets`)

@@ -115,11 +115,6 @@ export const player: RpgPlayerHooks = {
         // which can leave the client stuck in the corner of the map.
         player.changeMap('pallet-town', startPosition)
 
-
-        // player.changeMap('simplemap', {
-        //     x: 300,
-        //     y: 300
-        // })
     },
 
     // onAccepted(player, { connection }) {
