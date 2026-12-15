@@ -1,0 +1,9 @@
+# Enter chooses in the start menu, and LOG OUT returns to the login form.
+press Escape until start-menu
+press ArrowUp until ▶EXIT
+press Enter until no open GUI
+# The menu hands back the controls after 600 ms.
+wait 700
+press Escape until start-menu
+press ArrowUp until ▶LOG OUT
+press Enter until rpg-account

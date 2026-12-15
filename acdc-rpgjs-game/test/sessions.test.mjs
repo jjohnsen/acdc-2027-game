@@ -72,51 +72,6 @@ test('session cleanup keeps a player who returns after the session expired', asy
 	assert.equal(stored.has('session:gone'), false)
 })
 
-test('logout clears the account before reloading stale map and player state', async () => {
-	const calls = []
-	const buttons = []
-	const result = await build({
-		absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),
-		entryPoints: ['src/client.ts'],
-		bundle: true,
-		write: false,
-		format: 'iife',
-		plugins: [{
-			name: 'client-dependencies',
-			setup(builder) {
-				builder.onResolve({ filter: /^@rpgjs\/|^\.\/config\// }, args => ({
-					path: args.path,
-					namespace: 'mock'
-				}))
-				builder.onLoad({ filter: /.*/, namespace: 'mock' }, args => ({
-					contents: args.path === '@rpgjs/account/client'
-						? 'export const accountQuery = () => ({}); export const provideAccount = () => []; export const signOut = () => globalThis.recordSignOut();'
-						: args.path === '@rpgjs/client'
-							? 'export const startGame = () => {}; export const provideMmorpg = () => [];'
-							: args.path.startsWith('./config/')
-								? 'export default { providers: [] };'
-								: ''
-				}))
-			}
-		}]
-	})
-
-	runInNewContext(result.outputFiles[0].text, {
-		recordSignOut: () => calls.push('signOut'),
-		window: { location: { reload: () => calls.push('reload') } },
-		document: {
-			createElement: () => ({ style: {} }),
-			body: { appendChild: button => buttons.push(button) }
-		}
-	})
-
-	assert.equal(buttons.length, 1)
-	assert.equal(buttons[0].textContent, 'Logout')
-	assert.deepEqual(calls, [])
-	buttons[0].onclick()
-	assert.deepEqual(calls, ['signOut', 'reload'])
-})
-
 test('authentication updates synchronized account signals without replacing them', async () => {
 	const result = await build({
 		absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),

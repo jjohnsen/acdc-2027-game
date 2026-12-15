@@ -1,18 +1,9 @@
 import { startGame, provideMmorpg } from "@rpgjs/client";
-import { accountQuery, provideAccount, signOut } from "@rpgjs/account/client";
+import { accountQuery, provideAccount } from "@rpgjs/account/client";
 import configClient from "./config/config.client";
 import { TextureSource } from 'pixi.js'
 
 import "@rpgjs/ui-css/index.css";
-
-const logoutButton = document.createElement("button");
-logoutButton.textContent = "Logout";
-logoutButton.style.cssText ="position:fixed;top:10px;right:10px;z-index:9999";
-logoutButton.onclick = () => {
-  signOut();
-  window.location.reload();
-};
-document.body.appendChild(logoutButton);
 
 TextureSource.defaultOptions.scaleMode = 'nearest'
 

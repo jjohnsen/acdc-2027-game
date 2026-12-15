@@ -38,7 +38,7 @@
     top: calc(var(--px) * 8);
     left: calc(var(--px) * 172);
     width: calc(var(--px) * 60);
-    padding: calc(var(--px) * 4) 0;
+    padding: calc(var(--px) * 2) 0;
 }
 
 .start-menu ul {
@@ -50,7 +50,8 @@
 .start-menu li {
     display: flex;
     align-items: center;
-    height: calc(var(--px) * 15);
+    /* Eight entries fit above the help text. */
+    height: calc(var(--px) * 13);
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;

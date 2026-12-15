@@ -156,8 +156,14 @@ async function play(page, { steps, account, url, fresh, starts, screenshots, fai
     if (!next && (await dialog())?.openId === current.openId) throw new Error('Dialogue did not advance')
     return next
   }
-  const guis = async () => (await view()).guis.map(gui => gui.id === 'rpg-dialog'
-    ? `rpg-dialog ${gui.data.speaker ?? ''}: ${gui.data.message}` : `${gui.id} ${JSON.stringify(gui.data)}`.slice(0, 400)).join('\n') || 'no open GUI'
+  const guis = async () => {
+    const selected = await page.locator('.start-menu li[data-selected="true"]').allTextContents()
+    return (await view()).guis.map(gui => {
+      if (gui.id === 'rpg-dialog') return `rpg-dialog ${gui.data.speaker ?? ''}: ${gui.data.message}`
+      const cursor = gui.id === 'start-menu' ? selected.join('') + ' ' : ''
+      return `${gui.id} ${cursor}${JSON.stringify(gui.data)}`.slice(0, 400)
+    }).join('\n') || 'no open GUI'
+  }
   // The game polls keys and misses short presses. CanvasEngine's own helper
   // holds for 200 ms. Arrows repeat after 150 ms, so hold them a little less.
   const key = async name => {

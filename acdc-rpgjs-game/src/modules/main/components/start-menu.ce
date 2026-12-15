@@ -27,6 +27,7 @@
 <script>
     import { computed, signal, mount } from 'canvasengine'
     import { inject, RpgClientEngine, getKeyboardControlBind, menuGamepadControls } from '@rpgjs/client'
+    import { signOut } from '@rpgjs/account/client'
 
     const { data, onInteraction } = defineProps()
     const engine = inject(RpgClientEngine)
@@ -44,6 +45,7 @@
             { id: 'trainer', label: (state.name || 'TRAINER').toUpperCase(), help: 'Check your trainer card and\nother game data.' },
             { id: 'save', label: 'SAVE', help: 'Save your game with a complete record\nof your progress to take a break.' },
             { id: 'option', label: 'OPTION', help: 'Adjust various game settings such as\ntext speed, game rules, etc.' },
+            { id: 'logout', label: 'LOG OUT', help: 'Log out and return to the\nlogin screen.' },
             { id: 'exit', label: 'EXIT', help: 'Close this MENU window.' }
         ]
     })
@@ -83,6 +85,11 @@
         if (index < 0) return
         cursor.set(index)
         if (id === 'exit') return close()
+        if (id === 'logout') {
+            signOut()
+            window.location.reload()
+            return
+        }
         view.set(panelFor(id))
     }
 
