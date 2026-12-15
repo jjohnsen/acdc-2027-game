@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { tsImport } from 'tsx/esm/api'
 
 const { PlayerProgressObject, registerProgressServer, progressStore, applyProgress, getQuestStage,
     oaksDeployment, questVariableKey, toggleProgressOverlay, PROGRESS_OVERLAY_ID,
-    onMartClerkAction, onOakAction, isCodexUnlocked, playerHooks, moduleServer } = await tsImport('./oaks-deployment-fixture.ts', import.meta.url)
+    onMartClerkAction, onOakAction, isCodexUnlocked, playerHooks, startPosition, moduleServer } = await tsImport('./oaks-deployment-fixture.ts', import.meta.url)
 
 function makeStorage() {
     let value
@@ -204,4 +205,11 @@ test('progress overlay toggles via progress-overlay action and mutates PLAYER_PR
 
     await toggleProgressOverlay(challenger)
     assert.equal(guis.has(PROGRESS_OVERLAY_ID), false)
+})
+
+test('login position matches the start point in Pallet Town', () => {
+    const map = readFileSync(new URL('../src/tiled/pallet-town.tmx', import.meta.url), 'utf8')
+    const start = map.match(/<object [^>]*name="start"[^>]*>/)[0]
+    const read = axis => Number(start.match(new RegExp(` ${axis}="([^"]+)"`))[1])
+    assert.deepEqual(startPosition, { x: read('x'), y: read('y') })
 })

@@ -34,6 +34,9 @@ function playerLabel(...args: Parameters<typeof Components.text>) {
     return { ...Components.text(...args), id: 'acdc:player-label' } as ComponentDefinition
 }
 
+// Must match the `start` point in pallet-town.tmx.
+export const startPosition = { x: 272, y: 784 }
+
 export const player: RpgPlayerHooks = {
 
     // Synchronize properties with clients without saving
@@ -108,7 +111,9 @@ export const player: RpgPlayerHooks = {
 
         player.setGraphic(getAccount(player.id)?.graphic ?? 'hero')
         player.setHitbox(12, 12)
-        player.changeMap('pallet-town', 'start')
+        // Use coordinates, like Warp. A named spawn is resolved after the first sync,
+        // which can leave the client stuck in the corner of the map.
+        player.changeMap('pallet-town', startPosition)
 
 
         // player.changeMap('simplemap', {
