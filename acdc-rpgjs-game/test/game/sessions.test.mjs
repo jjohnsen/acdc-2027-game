@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Server } from '@signe/room'
 import { openOrganizerHud } from '../../src/modules/main/organizer.ts'
-import { keepReturningSession } from '../../src/modules/main/server.ts'
+import moduleServer, { keepReturningSession } from '../../src/modules/main/server.ts'
 import { createWorld, signal } from '../helpers/player.mjs'
 
 test('only organizers can kick, and only other players', () => {
@@ -49,4 +49,20 @@ test('session cleanup keeps a player who returns after the session expired', asy
     await server.garbageCollector({ sessionExpiryTime: 5 * 60 * 1000 })
     assert.equal(stored.get('session:returning')?.publicId, 'player')
     assert.equal(stored.has('session:gone'), false)
+})
+
+test('a new login detaches the old connection of the same player', async () => {
+    const connection = (id, publicId) => ({
+        id, state: { publicId }, setState(state) { this.state = state }, close(code) { this.closed = code }
+    })
+    const old = connection('old', 'player')
+    const other = connection('other', 'judge')
+    const server = {
+        room: { getConnections: () => [old, other] },
+        getCurrentRoom: () => ({}), getCurrentRoomId: () => 'map-oaks-lab',
+        getPrivateId: () => 'new', updateSessionConnection: async () => {}
+    }
+    await moduleServer.engine.auth(server, { conn: { id: 'new' }, handshake: { query: { token: 'player' } } })
+    assert.deepEqual([old.state.publicId, old.closed], [undefined, 4401])
+    assert.deepEqual([other.state.publicId, other.closed], ['judge', undefined])
 })

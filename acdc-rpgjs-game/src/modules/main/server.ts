@@ -44,6 +44,9 @@ export default defineModule<RpgServer>({
 
         if (state?.publicId === playerId && conn.id !== socket.conn.id) {
           console.log(`[SESSION REPLACED] ${playerId}: ${conn.id}`);
+          // Detach it first. A dead connection can stay open for minutes, and RPGJS
+          // would send it the NPCs instead of the new page.
+          conn.setState({});
           conn.close(4401, "Session replaced");
         }
       }
