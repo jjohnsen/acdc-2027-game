@@ -9,6 +9,7 @@ import {
 import { getAccount, type Role } from './accounts'
 import { getTeam } from './teams'
 import { openOrganizerHud } from './organizer'
+import { professorOak } from './portraits'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
 import { loadProgress } from './player-progress'
@@ -134,7 +135,7 @@ export const player: RpgPlayerHooks = {
         ])
 
         if (map.id === 'oaks-lab' && !player.starter()) {
-            void player.showText(oakGreeting(player), { speaker: 'Professor Oak' })
+            void player.showText(oakGreeting(player), professorOak)
         }
     },
 

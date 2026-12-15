@@ -1,15 +1,16 @@
-import type { RpgEvent, RpgPlayer } from '@rpgjs/server'
+import type { DialogOptions, RpgEvent, RpgPlayer } from '@rpgjs/server'
 import { dialogue } from './dialogue'
 import { oaksDeployment } from './definition'
 import { playConfirm } from '../../event'
 import { advanceQuest, getQuestStage } from '../../player-progress'
+import { professorOak } from '../../portraits'
 
 const clerk = { speaker: 'Poké Mart Clerk' }
 
 async function showLines(
     player: RpgPlayer,
     lines: readonly string[],
-    options?: { speaker: string, talkWith: RpgEvent } | { speaker: string }
+    options?: DialogOptions
 ) {
     for (const line of lines) await player.showText(line, options)
 }
@@ -34,7 +35,7 @@ export async function onMartClerkAction(player: RpgPlayer) {
 export async function onOakAction(player: RpgPlayer, oak: RpgEvent): Promise<boolean> {
     if (getQuestStage(player, oaksDeployment.id) !== 'collected') return false
     playConfirm(player)
-    await showLines(player, dialogue.oak.delivery, { speaker: 'Professor Oak', talkWith: oak })
+    await showLines(player, dialogue.oak.delivery, { ...professorOak, talkWith: oak })
     try {
         const { changed } = await advanceQuest(player, oaksDeployment.id, 'collected', 'completed')
         if (changed) await showLines(player, dialogue.oak.reward)

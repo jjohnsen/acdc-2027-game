@@ -25,6 +25,7 @@ test('each player gets the starter they choose and keeps it', async () => {
             assert.equal(player.starter(), starter.name)
             const [prompt, oak, rival] = player.dialogue
             for (const detail of [starter.name, starter.type, starter.description]) assert.ok(prompt.text.includes(detail))
+            assert.ok(oak.face)
             assert.deepEqual([oak.speaker, rival.speaker], ['Professor Oak', 'Rival Challenger'])
             assert.ok(oakGreeting(player).includes(starter.name))
             await chooseStarter(player, starters.find(other => other !== starter))

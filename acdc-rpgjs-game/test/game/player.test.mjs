@@ -23,6 +23,14 @@ test('login sets the role, team and label of each account', async () => {
     }
 })
 
+test('Oak greets players without a starter in his lab, with his portrait', () => {
+    const player = createWorld().player()
+    hooks.onJoinMap(player, { id: 'oaks-lab' })
+    const [greeting] = player.dialogue
+    assert.equal(greeting.speaker, 'Professor Oak')
+    assert.ok(greeting.face)
+})
+
 test('login takes the starter from storage, not from the restored player', async () => {
     const player = createWorld().player()
     player.starter.set('Squirtle')

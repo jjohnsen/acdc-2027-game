@@ -60,6 +60,8 @@ test('the mart counter and both Oaks follow the quest', async () => {
     assert.match(player.texts().at(-1), /inside the lab/)
     await act(player, labOak)
     assert.equal(getQuestStage(player, quest), 'completed')
+    const oakLines = player.dialogue.filter(line => line.speaker === 'Professor Oak')
+    assert.ok(oakLines.every(line => line.face?.id === 'thoms.s-portrait'), 'Oak always shows his portrait')
     await act(player, labOak)
     assert.match(player.texts().at(-1), /Squirtle/)
 })

@@ -9,6 +9,9 @@ export function talkingFace(graphic: string) {
     return talkingPortraits.includes(graphic) ? { id: portraitId(graphic), expression: 'talk' } : undefined
 }
 
+// `showText` options for lines Oak says outside his own NPC event.
+export const professorOak = { speaker: 'Professor Oak', face: talkingFace('thoms.s') }
+
 // Times are in 1/120 second. The last frame only marks the end of the loop.
 export const portraitSheets = talkingPortraits.map(graphic => ({
     id: portraitId(graphic),
