@@ -1,6 +1,7 @@
 import type { RpgEvent, RpgPlayer } from '@rpgjs/server'
 import { dialogue } from './dialogue'
 import { oaksDeployment } from './definition'
+import { playConfirm } from '../../event'
 import { advanceQuest, getQuestStage } from '../../player-progress'
 
 const clerk = { speaker: 'Poké Mart Clerk' }
@@ -32,7 +33,7 @@ export async function onMartClerkAction(player: RpgPlayer) {
 // Returns false when Oak has nothing to say about the quest.
 export async function onOakAction(player: RpgPlayer, oak: RpgEvent): Promise<boolean> {
     if (getQuestStage(player, oaksDeployment.id) !== 'collected') return false
-    player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+    playConfirm(player)
     await showLines(player, dialogue.oak.delivery, { speaker: 'Professor Oak', talkWith: oak })
     try {
         const { changed } = await advanceQuest(player, oaksDeployment.id, 'collected', 'completed')

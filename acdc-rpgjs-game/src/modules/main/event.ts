@@ -1,82 +1,75 @@
-import { Move, type EventDefinition, type RpgPlayer } from '@rpgjs/server'
+import { Move, type EventDefinition, type RpgEvent, type RpgPlayer } from '@rpgjs/server'
 import { talkingFace } from './portraits'
 
-async function showFieldText(player: RpgPlayer, text: string, fullWidth = false) {
-    player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-    await player.showText(text, { fullWidth })
-}
-
-function randomText(text: string | string[]): string {
-    return Array.isArray(text) ? text[Math.floor(Math.random() * text.length)] ?? '' : text
-}
-
+// One line, a random line from a list, or a line that depends on the player.
 type NpcText = string | string[] | ((player: RpgPlayer) => string)
+type FieldAction = string | ((player: RpgPlayer) => Promise<void>)
 
-export function Npc(graphic = 'female', text: NpcText = 'Hello World !', speaker?: string): EventDefinition {
-    return {
-        onInit() {
-            this.setGraphic(graphic)
-        },
-        async onAction(player) {
-            const message = typeof text === 'function' ? text(player) : randomText(text)
-            if (speaker !== undefined) {
-                player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-                await player.showText(message, { speaker, talkWith: this, face: talkingFace(graphic) })
-            } else {
-                await showFieldText(player, message)
-            }
-        }
+const hitbox = { width: 12, height: 12 }
+
+export function playConfirm(player: RpgPlayer) {
+    player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+}
+
+function talk(graphic: string, speaker: string, text: NpcText): EventDefinition['onAction'] {
+    return async function (this: RpgEvent, player) {
+        const line = typeof text === 'function' ? text(player)
+            : Array.isArray(text) ? text[Math.floor(Math.random() * text.length)]
+            : text
+        playConfirm(player)
+        await player.showText(line, { speaker, talkWith: this, face: talkingFace(graphic) })
     }
 }
 
-export function TiledNpc(name: string, graphic: string, speaker: string | undefined = undefined, text: NpcText) {
-    return {
-        id: name,
-        event: { ...Npc(graphic, text, speaker), name },
-        hitbox: { width: 12, height: 12 }
-    }
-}
-
-export function WalkingNpc(name: string, graphic: string, speaker: string, text: string | string[], axis: 'x' | 'y') {
+export function TiledNpc(name: string, graphic: string, speaker: string, text: NpcText) {
     const event: EventDefinition = {
         name,
         onInit() {
             this.setGraphic(graphic)
-            this.speed = 1
-            this.frequency = 1500
-            const home = this[axis]()
-            // Return to the marker even if a conversation interrupted a step.
-            this.infiniteMoveRoute([npc => {
-                const offset = npc[axis]() - home
-                const tileSize = 16
-                const steps = Math.round(Math.abs(offset))
-                const negative = steps ? offset > 0 : Math.random() < 0.5
-                const distance = steps || tileSize
-                if (axis === 'x') return negative ? Move.left(distance) : Move.right(distance)
-                return negative ? Move.up(distance) : Move.down(distance)
-            }])
         },
-        async onAction(player) {
-            player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-            await player.showText(randomText(text), { speaker, talkWith: this, face: talkingFace(graphic) })
-        }
+        onAction: talk(graphic, speaker, text)
     }
-    return { id: name, event, hitbox: { width: 12, height: 12 } }
+    return { id: name, event, hitbox }
 }
 
-type FieldAction = string | ((player: RpgPlayer) => Promise<void>)
+export function WalkingNpc(name: string, graphic: string, speaker: string, text: NpcText, axis: 'x' | 'y') {
+    const npc = TiledNpc(name, graphic, speaker, text)
+    npc.event.onInit = function () {
+        this.setGraphic(graphic)
+        this.speed = 1
+        this.frequency = 1500
+        const home = this[axis]()
+        // Return to the marker even if a conversation interrupted a step.
+        this.infiniteMoveRoute([npc => {
+            const offset = npc[axis]() - home
+            const tileSize = 16
+            const steps = Math.round(Math.abs(offset))
+            const negative = steps ? offset > 0 : Math.random() < 0.5
+            const distance = steps || tileSize
+            if (axis === 'x') return negative ? Move.left(distance) : Move.right(distance)
+            return negative ? Move.up(distance) : Move.down(distance)
+        }])
+    }
+    return npc
+}
 
 export function Sign(name: string, text: FieldAction) {
     const event: EventDefinition = {
         name,
         async onAction(player) {
-            if (typeof text === 'string') return showFieldText(player, text, true)
-            player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-            await text(player)
+            playConfirm(player)
+            if (typeof text === 'string') await player.showText(text, { fullWidth: true })
+            else await text(player)
         }
     }
+    return { id: name, event, hitbox }
+}
 
-    return { id: name, event, hitbox: { width: 12, height: 12 } }
+export function Inspect(name: string, text: FieldAction) {
+    const sign = Sign(name, text)
+    // The furniture tile already blocks movement.
+    sign.event.onInit = function () { this.through = true }
+    return sign
 }
 
 // Pass coordinates so the first room snapshot already has the destination
@@ -101,14 +94,7 @@ export function Warp(name: string, map: string, spawn: { x: number, y: number })
             }
         }
     }
-    return { id: name, event, hitbox: { width: 12, height: 12 } }
-}
-
-export function Inspect(name: string, text: FieldAction) {
-    const sign = Sign(name, text)
-    // The furniture tile already blocks movement.
-    sign.event.onInit = function () { this.through = true }
-    return sign
+    return { id: name, event, hitbox }
 }
 
 // RPGJS sends each action to all nearby events. In the lab, adjacent objects

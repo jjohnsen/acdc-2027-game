@@ -1,6 +1,6 @@
 import { Direction } from '@rpgjs/common'
 import type { RpgPlayer } from '@rpgjs/server'
-import { facingOnly, Inspect, TiledNpc, WalkingNpc, Warp } from '../event'
+import { facingOnly, Inspect, playConfirm, TiledNpc, WalkingNpc, Warp } from '../event'
 import { onMartClerkAction } from '../quests/oaks-deployment'
 
 const offers = [
@@ -24,7 +24,7 @@ const offers = [
     }
 ] as const
 
-export type CloudTrial = typeof offers[number]['name']
+type CloudTrial = typeof offers[number]['name']
 const speaker = 'Poké Mart Clerk'
 const activeTrials = new WeakMap<RpgPlayer, CloudTrial>()
 
@@ -43,14 +43,14 @@ async function runDemo(player: RpgPlayer) {
         : 'Demo terminal\nPick a free cloud trial from the middle shelf first.', { fullWidth: true })
 }
 
-export function marketplaceEvents() {
+function marketplaceEvents() {
     const clerk = TiledNpc('LOCALID_VIRIDIAN_MART_CLERK', 'ulrikke', speaker, 'Welcome to The Cloud Marketplace!')
     clerk.event.onInit = function () {
         this.setGraphic('ulrikke')
         this.changeDirection(Direction.Right)
     }
     clerk.event.onAction = async function (player) {
-        player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
+        playConfirm(player)
         await onMartClerkAction(player)
     }
     return [
