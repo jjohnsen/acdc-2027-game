@@ -1,146 +1,75 @@
-# RPG JS Game
+# Game guide
 
-This is a project template for [RPGJS](https://rpgjs.dev) apps. It lives at https://github.com/rpgjs/starter/tree/v5.
+Built with [RPGJS 5](https://v5.rpgjs.dev). See the [main README](../README.md)
+for setup, running and testing. Run the commands below from `acdc-rpgjs-game/`.
 
-To create a new project based on this template using [degit](https://github.com/Rich-Harris/degit):
+## Controls
 
-```bash
-npx degit rpgjs/starter#5 rpg-app
-cd rpg-app
-```
-## Get started
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move |
+| Space | Talk, inspect and confirm |
+| Escape | Open the start menu or go back |
+| C | Change player sprite |
+| M | Show map collisions and markers |
+| N | Show and edit quest progress |
 
-Install the dependencies...
+M and N are debugging tools that still need [access checks](../todo.md).
 
-```bash
-cd rpg-app
-npm install
-npm run dev
-```
+## Code structure
 
-Navigate to [localhost:5173](http://localhost:5173). You should see your game running. Edit a file in `src`, save it, and reload the page to see your changes.
+| Path | Contents |
+| --- | --- |
+| `src/client.ts` | Account login and client start |
+| `src/modules/main/server.ts` | `auth()` checks the account for each room connection |
+| `src/modules/main/player.ts` | Player hooks: account data, start position, labels, key actions |
+| `src/modules/main/maps/` | NPCs, signs and warps for each map |
+| `src/modules/main/event.ts` | Helpers such as `TiledNpc`, `WalkingNpc`, `Sign` and `Warp` |
+| `src/modules/main/quests/` | Quest stages and dialogue |
+| `src/modules/main/components/` | Menus, HUD and other UI |
+| `src/entries/` | Cloudflare worker, progress storage and map publishing |
+| `src/dev/` | Development tools for `play.mjs`, left out of production |
 
+Login runs `auth()` → `onAuthSuccess()` → `onConnected()` → `onJoinMap()`.
+Changing map connects to a new room, so it runs `onLeaveMap()` → `auth()` →
+`onAuthSuccess()` → `onJoinMap()`.
 
-## Playwright dashboard
+Starter and quest progress are stored per account in the `PLAYER_PROGRESS`
+Durable Object. Other player state isn't stored per account yet. The
+browser-only `src/standalone.ts` has no such storage and can't start the quest.
 
-Run the setup once in the Coder workspace terminal. On Ubuntu 24.04, install
-the libraries that provide `libasound.so.2` and `libgbm.so.1` if missing.
+## Playwright CLI
 
-```bash
-sudo apt-get update
-sudo apt-get install -y libasound2t64 libgbm1
-```
-
-Install the CLI and Chromium if you haven't already.
+`play.mjs` and other browser checks need it. Install it once:
 
 ```bash
 npm install -g @playwright/cli@latest
 playwright-cli install-browser chromium
 ```
 
-For VS Code port forwarding, start the dashboard in a separate workspace
-terminal with both flags set as shown.
+On Ubuntu 24.04, also install these libraries if Chromium reports them missing:
 
 ```bash
-playwright-cli show --port=9223 --host 127.0.0.1
+sudo apt-get update && sudo apt-get install -y libasound2t64 libgbm1
 ```
 
-From `acdc-rpgjs-game`, `npm run playwright:show` runs this exact command.
+To watch browser sessions live, run `npm run playwright:show` in a separate
+terminal and forward port 9223 in VS Code.
 
-In VS Code, forward port `9223` in the **Ports** panel and open the forwarded
-address (usually [http://127.0.0.1:9223](http://127.0.0.1:9223)). The dashboard
-listens on the workspace loopback interface. Leave the terminal open while
-using it and press **Ctrl+C** to stop it.
-
-## Production
-
-### Build with NodeJS
+## Deploy
 
 ```bash
-NODE_ENV=production npm run build
+npx wrangler secret put RPGJS_MAP_UPDATE_TOKEN   # first time only
+npm run deploy:dry-run
+npm run deploy
 ```
 
-Verify that root and subpath production servers can load the sample Tiled map
-and bundled UI theme:
+Wrangler applies the Durable Object migrations in `wrangler.jsonc`.
 
-```bash
-npm run test:production
-```
+To publish maps to a deployed worker, set `RPGJS_PUBLISH_TARGET`,
+`RPGJS_MAP_UPDATE_TOKEN` and `RPGJS_MAP_IDS` (comma-separated) in
+`.env.publisher`, then run `npm run publish:maps`.
 
-## Resources
+## Credits
 
-[Documentation](https://v5.rpgjs.dev)
-
-## Credits for Sample package assets
-
-### Graphics
-
-[Pipoya](https://pipoya.itch.io)
-
-
-## Flow
-
-**1. Login**
-
-`src/client.ts`
-
-Account GUI → Sign in → Receive token → Connect to server.
-
-**2. Authentication —&#x20;**`auth()`
-
-`modules/main/server.ts`
-
-Validate token and retrieve account.
-
-Uses: `accounts.ts`
-
-**3. Player initialization —&#x20;**`onAuthSuccess()`
-
-`modules/main/player.ts`
-
-Set name, role, team and synchronized properties.
-
-Uses: `accounts.ts`, `teams.ts`
-
-**4. Connection —&#x20;**`onConnected()`
-
-`modules/main/player.ts`
-
-Set character graphic and enter starting map.
-
-**5. Enter map —&#x20;**`onJoinMap()`
-
-`modules/main/player.ts`
-
-Display player name, team and role.
-
-**6. Gameplay**
-
-`modules/main/player.ts` — `onInput()`
-
-Press `C` to cycle through the available player sprites.
-
-`modules/main/event.ts` — NPC interactions
-
-`src/tiled/` — Maps and terrain
-
-**7. Logout —&#x20;**`signOut()`
-
-Client closes the connection and clears the authentication token.
-
-**8. Disconnect —&#x20;**`onDisconnected()`
-
-`modules/main/player.ts`
-
-Save progress (if implemented) and handle cleanup.
-
-**Map transitions:** `onLeaveMap()` → `auth()` → `onAuthSuccess()` → `onJoinMap()`.
-
-Authentication runs again for each room connection. A successful map transfer is not a logout.
-
-[Authentication lifecycle](https://v5.rpgjs.dev/advanced/auth?utm_source=chatgpt.com) · [Player hooks](https://v5.rpgjs.dev/hooks/server-player-hooks?utm_source=chatgpt.com)
-
-Starter selection and Oak's Deployment Package progress are stored per account in
-the `PLAYER_PROGRESS` Durable Object. Apply Wrangler migrations when deploying.
-Other player state is not yet covered by account persistence. The browser-only
-standalone entry does not provide this storage and cannot start the quest.
+Sample graphics by [Pipoya](https://pipoya.itch.io).

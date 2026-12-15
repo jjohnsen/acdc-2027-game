@@ -1,5 +1,15 @@
 # TODO
 
+## Check passwords at login
+
+Sign-in accepts any password, and the account ID is used as the token. Anyone can
+play as another account, including organizers. Until this is fixed, the role checks
+below don't protect anything.
+
+- In `acdc-rpgjs-game/src/client.ts`, send the credentials to a server endpoint and
+  use the signed token it returns. Remove the `console.log` that prints the password.
+- In `acdc-rpgjs-game/src/modules/main/server.ts`, verify that token in `auth()`.
+
 ## Protect `PLAYER_PROGRESS` overlay and mutations
 
 Currently, pressing `N` opens the `progress-overlay` GUI and allows any connected player to view and mutate `PLAYER_PROGRESS` (`set-starter`, `set-quest`, `reset`). Before shipping to participants, lock this down with server-authoritative checks.

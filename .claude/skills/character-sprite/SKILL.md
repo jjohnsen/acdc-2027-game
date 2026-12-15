@@ -173,13 +173,16 @@ faces the right way and that it returns to idle. If the old sprite appears, the
 server may not have loaded the new `sprites.ts` yet.
 
 The script covers only the walking sheet. For a portrait, talk to an NPC that uses
-the graphic and take one screenshot while the text types and one after it finishes.
+the graphic and take one screenshot while the text types and one after it finishes:
+
+```bash
+node play.mjs --as=judge "goto <map>" "near <npc>" "press Space" "shot typing" "press Space" "shot done"
+```
+
 Also check a narrow window, where the portrait is shown at half the size.
 
-**Don't run `npm run build` while the preview is running.** The build empties
-`dist/client`, which crashes Wrangler and takes Vite down with it. Vite on port 5173
-serves new PNGs without a build. Port 8787 needs one, so ask the user before
-stopping the preview to build.
+**Ask before running `npm run build`** while the preview is running, since it can stop
+the preview. Port 5173 serves new PNGs without a build.
 
 ## 6. Deliver
 
