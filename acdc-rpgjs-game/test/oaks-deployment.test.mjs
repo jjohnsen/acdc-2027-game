@@ -114,25 +114,46 @@ test('storage validates quest ids, prerequisites, and only advances once under c
     assert.equal((await second.read()).quests[oaksDeployment.id], 'completed')
 })
 
+// Give a fake player in-memory GUIs and return them by id.
+function addGuis(player) {
+    const guis = new Map()
+    player.getGui = id => guis.get(id)
+    player.removeGui = id => { guis.delete(id) }
+    player.gui = id => {
+        const handlers = new Map()
+        const gui = {
+            data: null,
+            on(name, fn) { handlers.set(name, fn) },
+            open(data) { this.data = data },
+            update(data) { this.data = data },
+            emit(name, payload) { return handlers.get(name)?.(payload) }
+        }
+        guis.set(id, gui)
+        return gui
+    }
+    return guis
+}
+
 test('the menu exposes the codex only after completion and falls back cleanly on storage failure', async () => {
     const { player } = setup()
-    const challenger = player('menu')
-    challenger.callMainMenu = options => { challenger.menu = options }
+    const challenger = Object.assign(player('menu'), { role: () => '', teamName: () => '' })
+    const guis = addGuis(challenger)
     await playerHooks.onInput(challenger, { action: 'escape' })
-    assert.deepEqual(challenger.menu.entries, [])
+    assert.equal(guis.get('start-menu').data.codex, false)
+    assert.equal(guis.get('start-menu').data.starter, null)
     applyProgress(challenger, await progressStore(challenger).selectStarter('Squirtle'))
     await onMartClerkAction(challenger)
     await onOakAction(challenger)
     await playerHooks.onInput(challenger, { action: 'escape' })
-    assert.equal(challenger.menu.entries[0].id, 'acdc-codex')
-    assert.equal(challenger.menu.entries[0].panel.list[0].title, 'Squirtle')
+    assert.equal(guis.get('start-menu').data.codex, true)
+    assert.equal(guis.get('start-menu').data.starter.name, 'Squirtle')
 
-    const degraded = setup({ failStorage: true }).player('degraded')
+    const degraded = Object.assign(setup({ failStorage: true }).player('degraded'), { role: () => '', teamName: () => '' })
+    const degradedGuis = addGuis(degraded)
     degraded.starter.set('Squirtle')
     degraded.setVariable(questVariableKey(oaksDeployment.id), 'completed')
-    degraded.callMainMenu = options => { degraded.menu = options }
     await playerHooks.onInput(degraded, { action: 'escape' })
-    assert.equal(degraded.menu.entries[0].id, 'acdc-codex')
+    assert.equal(degradedGuis.get('start-menu').data.codex, true)
     await onMartClerkAction(degraded)
     assert.match(degraded.dialogue.at(-1), /unavailable/)
 })
@@ -159,21 +180,7 @@ test('existing counter and Oak Tiled events route to the quest', async () => {
 test('progress overlay toggles via progress-overlay action and mutates PLAYER_PROGRESS', async () => {
     const { player } = setup()
     const challenger = player('overlay')
-    const guis = new Map()
-    challenger.getGui = id => guis.get(id)
-    challenger.removeGui = id => { guis.delete(id) }
-    challenger.gui = id => {
-        const handlers = new Map()
-        const gui = {
-            data: null,
-            on(name, fn) { handlers.set(name, fn) },
-            open(data) { this.data = data },
-            update(data) { this.data = data },
-            emit(name, payload) { return handlers.get(name)?.(payload) }
-        }
-        guis.set(id, gui)
-        return gui
-    }
+    const guis = addGuis(challenger)
 
     await playerHooks.onInput(challenger, { action: 'progress-overlay' })
     const gui = guis.get(PROGRESS_OVERLAY_ID)
