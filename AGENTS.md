@@ -11,6 +11,8 @@ and event art.
 ## Test
 
 1. `npm run -s check` after every change: types and offline tests, 3 seconds.
+   Tests are in `acdc-rpgjs-game/test/`: `game/` for code, `maps/` for exported
+   maps and `build/` for the production build. Reuse the fakes in `helpers/`.
 2. `node scripts/play.mjs "goto oaks-lab" "near LOCALID_OAKS_LAB_PROF_OAK" talk` for
    behavior in the running game. Run it without steps for the full list. Output
    is text, so use `shot` only to judge looks.

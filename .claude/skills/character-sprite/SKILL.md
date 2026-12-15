@@ -145,7 +145,7 @@ For a PNG made elsewhere, run `check` and `preview` on it directly. It must be a
 3. Run the sprite tests. They fail if a PNG in the folder isn't registered.
 
    ```bash
-   (cd acdc-rpgjs-game && node --test test/sprites.test.mjs)
+   (cd acdc-rpgjs-game && node --import tsx --test test/game/assets.test.mjs)
    ```
 
 Only assign the sprite when the user asks:
@@ -158,7 +158,7 @@ Only assign the sprite when the user asks:
 
 1. Copy the PNG to `acdc-rpgjs-game/public/portraits/<id>.png`.
 2. Add the ID to `talkingPortraits` in `acdc-rpgjs-game/src/modules/main/portraits.ts`.
-3. Run `(cd acdc-rpgjs-game && node --test test/portraits.test.mjs)`.
+3. Run `(cd acdc-rpgjs-game && node --import tsx --test test/game/assets.test.mjs)`.
 
 `TiledNpc` and `WalkingNpc` then show the portrait whenever the NPC uses that
 graphic and has a speaker name. For a direct `showText` or `showChoices` call, pass

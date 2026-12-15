@@ -1,7 +1,0 @@
-export { PlayerProgressObject } from '../src/entries/player-progress'
-export { registerProgressServer, progressStore, applyProgress, getQuestStage } from '../src/modules/main/player-progress'
-export { oaksDeployment, onMartClerkAction, onOakAction, isCodexUnlocked } from '../src/modules/main/quests/oaks-deployment'
-export { questVariableKey } from '../src/modules/main/quests'
-export { toggleProgressOverlay, PROGRESS_OVERLAY_ID } from '../src/modules/main/progress-overlay'
-export { player as playerHooks, startPosition } from '../src/modules/main/player'
-export { default as moduleServer } from '../src/modules/main/server'

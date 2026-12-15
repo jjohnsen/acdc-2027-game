@@ -10,7 +10,7 @@
     "deploy": "npm run build && wrangler deploy",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "publish:maps": "node --env-file=.env.publisher --import tsx src/entries/publish-maps.ts",
-    "test": "node --test test/oaks-deployment.test.mjs test/portraits.test.mjs test/sessions.test.mjs test/sprites.test.mjs test/starters.test.mjs test/tiled-collision.test.mjs",
+    "test": "node --import tsx --test \"test/game/*.test.mjs\" \"test/maps/*.test.mjs\"",
     "test:production": "node --test test/build/production.test.mjs",
     "typecheck": "tsc --noEmit"
   },
