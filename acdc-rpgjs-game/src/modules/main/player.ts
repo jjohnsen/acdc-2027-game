@@ -2,6 +2,7 @@ import {
     RpgPlayer,
     type RpgWritableSignal,
     type RpgPlayerHooks,
+    type ComponentDefinition,
     Components
 } from '@rpgjs/server'
 
@@ -24,6 +25,13 @@ declare module '@rpgjs/server' {
         teamName: RpgWritableSignal<string>
         teamColor: RpgWritableSignal<string>
     }
+}
+
+// Draw a text component with player-label.ce instead of the built-in text.
+// Components.custom() would fit the types, but RPGJS only measures the text of
+// `text` components, so the labels would no longer be centered.
+function playerLabel(...args: Parameters<typeof Components.text>) {
+    return { ...Components.text(...args), id: 'acdc:player-label' } as ComponentDefinition
 }
 
 export const player: RpgPlayerHooks = {
@@ -125,17 +133,14 @@ export const player: RpgPlayerHooks = {
         configureSessionManagement(player, map)
 
         player.setComponentsTop([
-            { ...Components.text('{name}', {
+            playerLabel('{name}', {
                 fill: '#ffffff',
                 fontSize: 12
-            }), id: 'acdc:player-label' },
-            { ...Components.text(
-                player.teamId() ? '{teamName}' : '{role}',
-                {
-                    fill: player.teamColor() || '#aaddff',
-                    fontSize: 10
-                }
-            ), id: 'acdc:player-label' }
+            }),
+            playerLabel(player.teamId() ? '{teamName}' : '{role}', {
+                fill: player.teamColor() || '#aaddff',
+                fontSize: 10
+            })
         ])
 
         if (map.id === 'oaks-lab' && !player.starter()) {
