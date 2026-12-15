@@ -1,5 +1,6 @@
 ---
 name: character-sprite
+model: sonnet
 description: Create, edit or check character art for the ACDC RPGJS game from a description or a portrait photo. Covers walking spritesheets for heroes and NPCs, talking portraits for dialogue (three mouth frames) and full-figure pictures for trainer cards and battles, plus registration and a check in the running game. Use this skill whenever someone wants a new character, hero, NPC look, avatar, skin, walking animation, sprite, spritesheet or "sprite map", dialogue face, talking picture, close-up or full-body picture, or wants to fix or inspect a PNG in public/spritesheets, public/portraits or public/figures, even if they only say something like "make me a security guard for the game".
 ---
 
@@ -37,8 +38,8 @@ The background is transparent and there are twelve 32 × 32 cells.
 
 ## 1. Design the character
 
-Look at `it-consultant.png` and `hero.png` in `acdc-rpgjs-game/public/spritesheets/`
-for proportions. The head takes up over half the height.
+The template in step 2 has the right proportions: on the sheet the head takes up
+over half the height. Don't open or preview other characters' files or images.
 
 Pick two or three features that stay readable at 32 pixels, such as hair shape,
 glasses, jacket color or one large accessory. Finer details disappear in the game.
@@ -61,14 +62,24 @@ A character file exports a function that returns `palette` and one function per
 kind: `frame(view, pose)`, `portrait(mouth)` and `figure()`. Leave out the kinds
 you don't make. Each returns a grid of letters.
 
+The function receives these helpers, so there is no need to read `scripts/`:
+
+- `grid(width = 32, height = 32)` returns an empty grid.
+- `strip(text)` parses letter art. Every row must have the same width.
+- `half(text)` parses the left half and mirrors it. `mirror(strip)` flips a strip.
+- `put(grid, strip, x, y)` draws a strip with its top-left corner at (x, y).
+  Pixels outside the grid are an error.
+- `line(grid, [[x, y], ...], letter)` draws a one-pixel line.
+- `shape(grid, [[x, y], ...], { fill, stroke, smooth, over })` fills and outlines
+  a closed shape. `smooth` rounds corners and `over: 'ab'` paints only on those letters.
+
 ### Walking sheet
 
 The views are `down`, `left`, `right` and `up`. The poses
 are `stepA`, `idle` and `stepB`. `frame` returns a 32 × 32 grid. Each
 letter is a palette color and `.` is transparent.
 
-Start with the front idle frame and preview it before drawing the rest, because
-every other frame depends on that design.
+Write all requested kinds in one go, then review them together.
 
 - **Feet:** reach y 31 in every frame. Otherwise the character bounces while walking.
 - **Steps:** move the head down one pixel and change the leading foot. Swing the
@@ -84,7 +95,7 @@ every other frame depends on that design.
 
 These are too large for letter art alone. Build them in layers from back to front
 with the `shape` and `line` helpers, and use `strip` for small details such as
-eyes, mouths and buttons. The helpers are documented in `scripts/sprite.mjs`.
+eyes, mouths and buttons.
 
 Reuse the palette and the features from the walking sheet, including which side a
 bag or hair part is on, so it is clearly the same person.
@@ -109,10 +120,15 @@ node $SKILL/scripts/sprite.mjs preview <temp>/<id>.png <temp>/<id>-preview.png
 ```
 
 The default kind is `sheet`. `check` and `preview` recognize the kind from the
-image size. Use a temporary folder until the image is finished. Open the preview
-and look at every cell. `check` finds wrong sizes, empty or identical frames,
-floating feet, clipped edges and portraits where more than the mouth moves. It can't tell whether the character looks right, so fix
-what you see and repeat.
+image size. Use a temporary folder until the image is finished. Run all three for
+every kind in one command, then open the previews together and look at every cell.
+`check` finds wrong sizes, empty or identical frames, floating feet, clipped edges
+and portraits where more than the mouth moves. It can't tell whether the character
+looks right.
+
+Collect everything you want to fix, fix it in one edit and rebuild. Reopen only the
+previews that changed. Stop after two rounds of fixes unless `check` reports an
+error, and mention small flaws that remain when you deliver.
 
 For a PNG made elsewhere, run `check` and `preview` on it directly. It must be an
 8-bit RGB or RGBA PNG. Scale larger art with nearest-neighbor.
@@ -172,14 +188,15 @@ that account. Open the image and confirm that it shows the new character, that i
 faces the right way and that it returns to idle. If the old sprite appears, the
 server may not have loaded the new `sprites.ts` yet.
 
-The script covers only the walking sheet. For a portrait, talk to an NPC that uses
-the graphic and take one screenshot while the text types and one after it finishes:
+Run it once, and only for a walking sheet. If it fails because of the servers or
+the login, report that instead of debugging it.
+
+Portraits and figures need no check in the game. The preview shows the art and the
+portrait test covers registration. If the user asks to see a portrait in a dialogue:
 
 ```bash
-node play.mjs --as=judge "goto <map>" "near <npc>" "press Space" "shot typing" "press Space" "shot done"
+node play.mjs --as=judge "goto <map>" "near <npc>" "press Space" "shot typing"
 ```
-
-Also check a narrow window, where the portrait is shown at half the size.
 
 **Ask before running `npm run build`** while the preview is running, since it can stop
 the preview. Port 5173 serves new PNGs without a build.
