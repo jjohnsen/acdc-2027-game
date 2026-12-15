@@ -1,54 +1,54 @@
 # ACDC 2027 Game
 
-An RPGJS game in `acdc-rpgjs-game/` and its Tiled maps in `acdc-map-studio/`.
-Run the commands below from the repo root.
+RPGJS 5 game in `acdc-rpgjs-game/`, Tiled map sources in `acdc-map-studio/`.
+Run commands from the repo root. Setup, controls and deployment are in
+[README.md](README.md). Use the `character-sprite` skill
+(`.claude/skills/character-sprite/SKILL.md`) for character art and the
+`game-dialogue` skill (`.claude/skills/game-dialogue/SKILL.md`) for any text
+players read.
 
-Read the guide for the area you change:
+## Test
 
-- Maps, tilesets and collisions: [`acdc-map-studio/AGENTS.md`](acdc-map-studio/AGENTS.md)
-- Game code, accounts and NPCs: [`acdc-rpgjs-game/AGENTS.md`](acdc-rpgjs-game/AGENTS.md)
-- Character art: [`character-sprite` skill](.claude/skills/character-sprite/SKILL.md)
-- Dialogue and story: [`LORE.md`](LORE.md), tone in section 10
+1. `npm run -s check` after every change: types and offline tests, 3 seconds.
+2. `node play.mjs "goto oaks-lab" "near LOCALID_OAKS_LAB_PROF_OAK" talk` for
+   behavior in the running game. Run it without steps for the full list. Output
+   is text, so use `shot` only to judge looks.
+3. `node play.mjs run` before finishing gameplay work. Add a scenario in
+   `acdc-rpgjs-game/scenarios/` for new quests and fixed gameplay bugs.
 
-The TMX, TSX and PNG files in `acdc-rpgjs-game/src/tiled/` are generated from
-Map Studio. Don't edit them by hand.
+`play.mjs` takes over the `player` account and changes its progress. Pass
+`--as=<account>` if someone else is using it.
 
-## Development loop
+For other browser checks, use `playwright-cli` with your own session name. The
+game is a canvas, so snapshots show only HTML. Hold keys for 200 ms or the game
+misses them.
 
-Use the cheapest check that can prove the change.
+## Shared preview
 
-1. `npm run -s check` after every change. Type check and offline tests, about
-   3 seconds, no services needed. Passing checks print one line each.
-2. `node play.mjs <steps>` for behavior in the running game. It prints map,
-   position, quest progress and dialogue as text, so take a screenshot only to
-   judge how something looks.
+People and agents share one running game and one checkout.
 
-   ```bash
-   node play.mjs "quest oaks-deployment collected" "goto oaks-lab" "near LOCALID_OAKS_LAB_PROF_OAK" talk
-   ```
-
-   Jump with `goto` and `near` instead of walking. Run `node play.mjs` for all steps.
-3. `node play.mjs run` before finishing gameplay work. It replays
-   `acdc-rpgjs-game/scenarios/*.txt` in about 25 seconds. Add a short scenario
-   for a new quest or a fixed gameplay bug.
-
-Failures print the step and save a screenshot in `test-screenshots/`. Each run
-plays as `player` and changes that account's local progress. Use
-`--as=<account>` when another person or agent is using it. Use `--keep` to
-continue in the same browser, then close it with
-`playwright-cli -s=play-<account> close`.
-
-## Shared local preview
-
-People and agents share one running game, so reuse it.
-
-- Check it with `node dev.mjs status`. If a sandbox hides the ports, check from
-  the host. Find out why a port is `unverified` or `occupied` before starting anything.
-- If it is offline and you need it, run `node dev.mjs` in a foreground terminal,
-  or `node dev.mjs maps` for live map editing. Stop it with Ctrl+C when done.
-  Don't start parallel launchers or use other ports.
-- Leave services you didn't start running. Respect requests to keep them stopped.
-- Use port 5173. It picks up client and server changes without a build. Port
+- Check `node dev.mjs status` first and reuse what runs. Start `node dev.mjs` only
+  if it is offline, and stop only what you started. No other ports or parallel launchers.
+- Test on port 5173. It serves client and server changes without a build. Port
   8787 serves the last client build.
-- Ask before running `npm run build` while the preview is running. It replaces
-  the files Wrangler serves and can stop the preview.
+- Ask before `npm run build` while the preview runs. It replaces files Wrangler
+  is serving and can stop it.
+
+## Game code
+
+- Pass coordinates to `changeMap`, never a spawn name. RPGJS resolves names after
+  the first sync, which can leave the client at the wrong position.
+- Event names in `src/modules/main/maps/` must match the Tiled point names.
+- Hitboxes are 12 × 12 from the top-left corner. Center one on a tile with
+  `(16 * x + 2, 16 * y + 2)`. A spawn that overlaps an NPC pushes the player away.
+- Account IDs allow only letters, digits and hyphens, because room sync uses
+  dot-separated paths. Graphic IDs may differ: `thomas-s` uses `thoms.s`.
+- If events appear only after moving, check `loadRadius` in `src/server.ts`. The
+  first sync can run before the spawn position is set. Radius 3 covers Pallet
+  Town's start in the fourth row of 16-tile chunks.
+
+## Maps
+
+Use the `map-studio` skill (`.claude/skills/map-studio/SKILL.md`) for maps,
+tilesets, collisions and FireRed imports. Never edit `acdc-rpgjs-game/src/tiled/`
+by hand. It is generated from `acdc-map-studio/`.

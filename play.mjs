@@ -353,7 +353,7 @@ try {
     if (result.failed) process.exitCode = 1
   }
 } catch (error) {
-  console.error('[play]', error.code === 'ENOENT' ? 'playwright-cli is missing. See acdc-rpgjs-game/readme.md.' : (error.stderr || error.stdout || error.message).slice(0, 2000))
+  console.error('[play]', error.code === 'ENOENT' ? 'playwright-cli is missing. See README.md.' : (error.stderr || error.stdout || error.message).slice(0, 2000))
   process.exitCode = 1
 } finally {
   if (!keep) try { cli('close') } catch {}
