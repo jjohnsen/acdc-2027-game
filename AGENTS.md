@@ -10,10 +10,10 @@ players read.
 ## Test
 
 1. `npm run -s check` after every change: types and offline tests, 3 seconds.
-2. `node play.mjs "goto oaks-lab" "near LOCALID_OAKS_LAB_PROF_OAK" talk` for
+2. `node scripts/play.mjs "goto oaks-lab" "near LOCALID_OAKS_LAB_PROF_OAK" talk` for
    behavior in the running game. Run it without steps for the full list. Output
    is text, so use `shot` only to judge looks.
-3. `node play.mjs run` before finishing gameplay work. Add a scenario in
+3. `node scripts/play.mjs run` before finishing gameplay work. Add a scenario in
    `acdc-rpgjs-game/scenarios/` for new quests and fixed gameplay bugs.
 
 `play.mjs` takes over the `player` account and changes its progress. Pass
@@ -27,7 +27,7 @@ misses them.
 
 People and agents share one running game and one checkout.
 
-- Check `node dev.mjs status` first and reuse what runs. Start `node dev.mjs` only
+- Check `node scripts/dev.mjs status` first and reuse what runs. Start `node scripts/dev.mjs` only
   if it is offline, and stop only what you started. No other ports or parallel launchers.
 - Test on port 5173. It serves client and server changes without a build. Port
   8787 serves the last client build.

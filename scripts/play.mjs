@@ -1,12 +1,12 @@
 // Drive the running game with short text steps and print what happened as text.
-// Needs the shared preview (`node dev.mjs`) and playwright-cli.
+// Needs the shared preview (`node scripts/dev.mjs`) and playwright-cli.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const usage = `Usage: node play.mjs [options] <step> [<step> ...]
-       node play.mjs [options] run [scenario ...]
+const usage = `Usage: node scripts/play.mjs [options] <step> [<step> ...]
+       node scripts/play.mjs [options] run [scenario ...]
 
 Steps (quote steps that contain spaces):
   state                     Map, position, progress and nearest events
@@ -35,7 +35,7 @@ Options:
 
 Scenarios live in acdc-rpgjs-game/scenarios/, one step per line.`
 
-const root = import.meta.dirname
+const root = join(import.meta.dirname, '..')
 const scenarioDir = join(root, 'acdc-rpgjs-game/scenarios')
 const screenshots = join(root, 'test-screenshots')
 const argv = process.argv.slice(2)
@@ -74,7 +74,7 @@ const addresses = ['localhost', '127.0.0.1', '[::1]'].map(host => url.replace('/
 try {
   await Promise.any(addresses.map(address => fetch(address, { signal: AbortSignal.timeout(3000) })))
 } catch {
-  console.error(`No game at ${url}. Run "node dev.mjs status", then "node dev.mjs" if it is offline.`)
+  console.error(`No game at ${url}. Run "node scripts/dev.mjs status", then "node scripts/dev.mjs" if it is offline.`)
   process.exit(2)
 }
 

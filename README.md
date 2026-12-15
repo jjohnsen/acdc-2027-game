@@ -32,9 +32,9 @@ Optional:
 
 | Command | What it does |
 | --- | --- |
-| `node dev.mjs` | Start the game on http://localhost:5173 |
-| `node dev.mjs maps` | Also update the game when you save in Tiled |
-| `node dev.mjs status` | Show what is running |
+| `node scripts/dev.mjs` | Start the game on http://localhost:5173 |
+| `node scripts/dev.mjs maps` | Also update the game when you save in Tiled |
+| `node scripts/dev.mjs status` | Show what is running |
 
 Forward port 5173 in VS Code. **Ctrl+C** stops only what that terminal started.
 
@@ -60,8 +60,8 @@ your last position. Styles update in place.
 | --- | --- |
 | `npm run check` | Type check and offline tests, 3 seconds |
 | `npm run check:full` | Also test the production build |
-| `node play.mjs run` | Replay the scenarios in the running game |
-| `node play.mjs` | List the steps for your own tests |
+| `node scripts/play.mjs run` | Replay the scenarios in the running game |
+| `node scripts/play.mjs` | List the steps for your own tests |
 
 To watch test browsers, run `npm --prefix acdc-rpgjs-game run playwright:show` and
 forward port 9223.

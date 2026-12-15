@@ -3,10 +3,10 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { watcherPid } from './acdc-map-studio/scripts/watcher.mjs'
+import { watcherPid } from '../acdc-map-studio/scripts/watcher.mjs'
 
-const game = join(import.meta.dirname, 'acdc-rpgjs-game')
-const studio = join(import.meta.dirname, 'acdc-map-studio')
+const game = join(import.meta.dirname, '../acdc-rpgjs-game')
+const studio = join(import.meta.dirname, '../acdc-map-studio')
 const workerPort = 8787
 const vitePort = 5173
 const children = new Set()
@@ -81,7 +81,7 @@ async function ensure(script, port, state) {
 
 async function main() {
   const mode = process.argv[2] ?? 'start'
-  if (!['start', 'status', 'maps'].includes(mode)) throw new Error('Usage: node dev.mjs [start|maps|status]')
+  if (!['start', 'status', 'maps'].includes(mode)) throw new Error('Usage: node scripts/dev.mjs [start|maps|status]')
   const [workerState, viteState] = await Promise.all([probe(workerPort), probe(vitePort)])
   console.log('Worker', 'http://localhost:' + workerPort, workerState)
   console.log('Vite', 'http://localhost:' + vitePort, viteState)

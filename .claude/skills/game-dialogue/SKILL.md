@@ -43,5 +43,5 @@ Read the result in the game, then run `npm run -s check`. Some tests and
 scenarios assert exact lines, so search for the old text when you change it.
 
 ```bash
-node play.mjs "goto viridian-city" "near Gardener" talk
+node scripts/play.mjs "goto viridian-city" "near Gardener" talk
 ```

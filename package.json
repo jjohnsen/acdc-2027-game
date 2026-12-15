@@ -3,14 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node check.mjs",
-    "check:full": "node check.mjs --full",
-    "play": "node play.mjs",
+    "check": "node scripts/check.mjs",
+    "check:full": "node scripts/check.mjs --full",
+    "play": "node scripts/play.mjs",
     "typecheck": "npm --prefix acdc-rpgjs-game run typecheck",
     "test:game": "npm --prefix acdc-rpgjs-game test",
     "test:studio": "npm --prefix acdc-map-studio test",
-    "dev": "node dev.mjs",
-    "dev:maps": "node dev.mjs maps",
-    "status": "node dev.mjs status"
+    "dev": "node scripts/dev.mjs",
+    "dev:maps": "node scripts/dev.mjs maps",
+    "status": "node scripts/dev.mjs status"
   }
 }

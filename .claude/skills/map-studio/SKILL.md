@@ -11,12 +11,12 @@ MCP server. Run commands from the repo root.
 ```bash
 npm --prefix acdc-map-studio run export   # validate and generate acdc-rpgjs-game/src/tiled/
 npm run -s check                          # includes hitbox, spawn and reachability tests
-node play.mjs "goto <map> <x> <y>" "walk up 2" "press m" "press m" "shot collisions"
+node scripts/play.mjs "goto <map> <x> <y>" "walk up 2" "press m" "press m" "shot collisions"
 ```
 
 `M` cycles through markers, collisions, both and off.
 
-`node dev.mjs maps` exports on save. Only one writer at a time: ask the user to save
+`node scripts/dev.mjs maps` exports on save. Only one writer at a time: ask the user to save
 in Tiled before you edit and to reload afterwards.
 
 ## Rules

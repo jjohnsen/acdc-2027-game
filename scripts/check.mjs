@@ -3,8 +3,8 @@
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 
-const game = join(import.meta.dirname, 'acdc-rpgjs-game')
-const studio = join(import.meta.dirname, 'acdc-map-studio')
+const game = join(import.meta.dirname, '../acdc-rpgjs-game')
+const studio = join(import.meta.dirname, '../acdc-map-studio')
 const checks = [['typecheck', game], ['test', game, 'game tests'], ['test', studio, 'studio tests']]
 if (process.argv.includes('--full')) checks.push(['test:production', game, 'production build'])
 

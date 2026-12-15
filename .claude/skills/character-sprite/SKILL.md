@@ -175,7 +175,7 @@ trainer card in the start menu and future battles are the natural places.
 
 ## 5. Check it in the game
 
-Run `node dev.mjs status` and follow the shared preview rules in `AGENTS.md`.
+Run `node scripts/dev.mjs status` and follow the shared preview rules in `AGENTS.md`.
 If the user wants the servers left stopped, skip this step and say so.
 
 ```bash
@@ -195,7 +195,7 @@ Portraits and figures need no check in the game. The preview shows the art and t
 portrait test covers registration. If the user asks to see a portrait in a dialogue:
 
 ```bash
-node play.mjs --as=judge "goto <map>" "near <npc>" "press Space" "shot typing"
+node scripts/play.mjs --as=judge "goto <map>" "near <npc>" "press Space" "shot typing"
 ```
 
 **Ask before running `npm run build`** while the preview is running, since it can stop
