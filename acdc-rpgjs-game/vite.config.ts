@@ -3,7 +3,8 @@ import { rpgjs, tiledMapFolderPlugin } from "@rpgjs/vite";
 import serverModule from "./src/server";
 
 export default defineConfig({
-  server: { port: 5173, strictPort: true },
+  // VS Code port forwarding connects to 127.0.0.1. Vite may otherwise listen on ::1 only.
+  server: { host: "127.0.0.1", port: 5173, strictPort: true },
   plugins: [
     tiledMapFolderPlugin({
       sourceFolder: "./src/tiled",
