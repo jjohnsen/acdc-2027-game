@@ -114,10 +114,6 @@ export const player: RpgPlayerHooks = {
 
     },
 
-    // onAccepted(player, { connection }) {
-    //     connection.setState({ ...connection.state, connectedAt: Date.now(), lastInputAt: null })
-    // },
-
     onDisconnected(player) {
         console.log(`[DISCONNECTED] Player: ${player.id}`)
     },

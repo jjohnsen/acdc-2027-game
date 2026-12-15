@@ -40,7 +40,6 @@ export default defineModule<RpgServer>({
       }
 
       console.log(`[AUTH] ${playerId} | ${server.getCurrentRoomId()}`);
-      console.table(account);
 
       return {
         id: account.id,

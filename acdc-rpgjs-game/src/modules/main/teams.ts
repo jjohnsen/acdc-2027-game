@@ -18,6 +18,5 @@ export const teams: Team[] = [
 ];
 
 export function getTeam(id?: string) {
-  console.log('Looking for team with id:', id)
   return teams.find(team => team.id === id);
 }

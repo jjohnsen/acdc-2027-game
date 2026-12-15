@@ -58,7 +58,3 @@ export const accounts: Account[] = [
 export function getAccount(id: string) {
   return accounts.find(account => account.id === id);
 }
-
-export function hasRole(id: string, role: Role): boolean {
-  return getAccount(id)?.role === role;
-}
