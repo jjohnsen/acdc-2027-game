@@ -1,0 +1,12 @@
+# Login, dialogue and menu with real keys, movement and a real door.
+reset
+near LOCALID_PALLET_PROF_OAK
+press Space until Visit my lab
+press Space until no open GUI
+walk down 2
+press Escape until start-menu
+press Escape until no open GUI
+goto pallet-town 354 886
+walk up 3
+expect entered oaks-lab
+expect choose your partner

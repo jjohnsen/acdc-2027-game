@@ -5,6 +5,7 @@
   "scripts": {
     "check": "node check.mjs",
     "check:full": "node check.mjs --full",
+    "play": "node play.mjs",
     "typecheck": "npm --prefix acdc-rpgjs-game run typecheck",
     "test:game": "npm --prefix acdc-rpgjs-game test",
     "test:studio": "npm --prefix acdc-map-studio test",

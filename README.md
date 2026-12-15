@@ -31,6 +31,22 @@ The launcher checks Wrangler on 8787 and Vite on 5173. If you chose another port
 terminal. An `unverified` result can mean the terminal cannot access the host
 network. Check again in the workspace terminal.
 
+Saving a `.css` file updates the page in place. Saving `.ts` or `.ce` files
+reloads it. In local development you then return to your last position in that
+tab. Open conversations close.
+
+### Test your changes
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Type check and offline tests, about 3 seconds |
+| `npm run check:full` | Also test the production build |
+| `node play.mjs run` | Replay the scenarios in the running game |
+| `node play.mjs "goto oaks-lab" state` | Run your own steps. Without steps it prints the list |
+
+`play.mjs` needs the shared preview and the Playwright CLI. It signs in as
+`player`, which replaces any open session for that account.
+
 ### Playwright dashboard
 
 Follow the [one-time setup](acdc-rpgjs-game/readme.md#playwright-dashboard),

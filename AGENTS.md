@@ -1,3 +1,28 @@
+# Development loop
+
+Use the cheapest check that can prove the change. Run both from the repo root.
+
+1. `npm run -s check` after every change. Type check and offline tests, about
+   3 seconds, no services needed. Passing checks print one line each.
+2. `node play.mjs <steps>` for behavior in the running game. It prints map,
+   position, quest progress and dialogue as text, so take a screenshot only to
+   judge how something looks.
+
+   ```bash
+   node play.mjs "quest oaks-deployment collected" "goto oaks-lab" "near LOCALID_OAKS_LAB_PROF_OAK" talk
+   ```
+
+   Jump with `goto` and `near` instead of walking. Run `node play.mjs` for all steps.
+3. `node play.mjs run` before finishing gameplay work. It replays
+   `acdc-rpgjs-game/scenarios/*.txt` in about 25 seconds. Add a short scenario
+   for a new quest or a fixed gameplay bug.
+
+Failures print the step and save a screenshot in `test-screenshots/`. Each run
+plays as `player` and changes that account's local progress. Use
+`--as=<account>` when another person or agent is using it. Use `--keep` to
+continue in the same browser, then close it with
+`playwright-cli -s=play-<account> close`.
+
 # Shared local preview
 
 - For browser checks, run `node dev.mjs status` from the repo root in the
@@ -6,7 +31,7 @@
 - Reuse the running preview. Check for custom Vite ports in existing terminals.
   Avoid starting services for tests that run offline. Respect requests to
   leave servers stopped.
-- For live game checks, follow the [Playwright CLI workflow](acdc-rpgjs-game/AGENTS.md#playwright-cli).
+- For anything `play.mjs` cannot do, follow the [Playwright CLI workflow](acdc-rpgjs-game/AGENTS.md#playwright-cli).
   Reuse the dashboard at `127.0.0.1:9223` if already running. For VS Code
   port forwarding, always start it with `playwright-cli show --port=9223 --host 127.0.0.1`.
 - When a live check needs missing services, run `node dev.mjs` in a foreground

@@ -1,0 +1,19 @@
+# Choose a starter, collect the package in the mart and deliver it to Oak.
+reset
+goto oaks-lab
+near LOCALID_SQUIRTLE_BALL
+talk
+expect Choose Squirtle?
+choose Yes
+expect Squirtle is your partner now
+goto viridian-city-mart
+near MartCounter
+talk
+state
+expect oaks-deployment collected
+goto oaks-lab
+near LOCALID_OAKS_LAB_PROF_OAK
+talk
+expect You received the ACDC CODEX!
+state
+expect oaks-deployment completed
