@@ -1,0 +1,15 @@
+{
+  "name": "acdc-2027-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npm run typecheck && npm run test:game && npm run test:studio",
+    "check:full": "npm run check && npm --prefix acdc-rpgjs-game run test:production",
+    "typecheck": "npm --prefix acdc-rpgjs-game run typecheck",
+    "test:game": "npm --prefix acdc-rpgjs-game test",
+    "test:studio": "npm --prefix acdc-map-studio test",
+    "dev": "node dev.mjs",
+    "dev:maps": "node dev.mjs maps",
+    "status": "node dev.mjs status"
+  }
+}
