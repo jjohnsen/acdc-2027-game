@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "npm run typecheck && npm run test:game && npm run test:studio",
-    "check:full": "npm run check && npm --prefix acdc-rpgjs-game run test:production",
+    "check": "node check.mjs",
+    "check:full": "node check.mjs --full",
     "typecheck": "npm --prefix acdc-rpgjs-game run typecheck",
     "test:game": "npm --prefix acdc-rpgjs-game test",
     "test:studio": "npm --prefix acdc-map-studio test",
