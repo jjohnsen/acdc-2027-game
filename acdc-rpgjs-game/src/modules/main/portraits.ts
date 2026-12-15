@@ -1,6 +1,6 @@
 // Graphics with a talking portrait in public/portraits/<id>.png.
 // Each PNG is 192 x 64 with three frames: mouth closed, half open and open.
-export const talkingPortraits = ['it-consultant', 'thoms.s', 'scott-durow', 'ulrikke-akerbaek', 'marius-b', 'ragnhild-baumann', 'carlos-briceno']
+export const talkingPortraits = ['it-consultant', 'thoms.s', 'scott-durow', 'ulrikke-akerbaek', 'marius-b', 'ragnhild-baumann', 'carlos-briceno', 'town-guide-tom']
 
 export const portraitId = (graphic: string) => `${graphic}-portrait`
 

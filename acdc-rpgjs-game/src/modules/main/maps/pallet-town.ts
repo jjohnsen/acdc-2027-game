@@ -5,8 +5,13 @@ import { oaksDeployment } from '../quests/oaks-deployment'
 export const palletTown = {
     id: 'pallet-town',
     events: [
-        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'female', 'Town Guide',
-            "Welcome to Pallet Town! Every legendary developer starts somewhere. Usually with Hello World."),
+        TiledNpc('LOCALID_PALLET_SIGN_LADY', 'town-guide-tom', 'Town Guide Tom',
+            [
+                "Welcome to Pallet Town! Professor Oak's lab? Straight that way! I have a brochure. I have several brochures.",
+                "Viridian City is that way, past Route 1! ...Okay, it is actually north. My pointing is a work in progress.",
+                "Free brochure! \"Ten Reasons to Visit Pallet Town.\" Reasons four to ten are also Hello World.",
+                "Nobody asked for my tour. That is why I give it at full speed. Follow my finger!"
+            ]),
 
         TiledNpc('LOCALID_PALLET_FAT_MAN', 'jaj', 'Veteran Developer',
             [
