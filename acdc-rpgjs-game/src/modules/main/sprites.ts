@@ -7,5 +7,9 @@ export const playerSprites = [
     'security',
     'ai-enthusiast',
     'tester',
-    'it-consultant'
+    'it-consultant',
+    'scott-durow',
+    'ulrikke-akerbaek',
+    'marius-b',
+    'ragnhild-baumann'
 ]
