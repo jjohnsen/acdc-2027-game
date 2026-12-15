@@ -103,12 +103,7 @@
     cursor: pointer;
 }
 
-.organizer-hud-action[aria-disabled="true"] {
-    opacity: 0.5;
-    cursor: default;
-}
-
-.organizer-hud-action:hover:not([aria-disabled="true"]),
+.organizer-hud-action:hover,
 .organizer-hud-action:focus-visible {
     color: #f2b6b6;
 }

@@ -1,10 +1,21 @@
 import { defineModule } from "@rpgjs/common";
-import { RpgServer } from "@rpgjs/server";
+import type { RpgServer, RpgServerEngine } from "@rpgjs/server";
 import { player } from './player'
 import { getAccount } from "./accounts";
-import { keepReturningSession, registerSessionServer } from './sessions';
 import { registerProgressServer } from './player-progress';
 import { maps } from './maps/index';
+
+// On login, RPGJS 5.4.2 prepares the session and then cleans up sessions that
+// disconnected more than five minutes ago. The prepared session still has its old
+// disconnect time, so a returning player loses it and gets a random player ID.
+// Mark it as connected before the cleanup runs.
+export async function keepReturningSession(server: RpgServerEngine, connection: unknown) {
+  const sessions = server as unknown as {
+    getPrivateId(connection: unknown): string
+    updateSessionConnection(privateId: string, connected: boolean): Promise<void>
+  };
+  await sessions.updateSessionConnection(sessions.getPrivateId(connection), true);
+}
 
 export default defineModule<RpgServer>({
   engine: {
@@ -22,8 +33,6 @@ export default defineModule<RpgServer>({
         throw new Error("Unknown account");
       }
 
-      // Link this room to its server and reject reconnects during session deletion.
-      registerSessionServer(server, playerId);
       registerProgressServer(server);
       await keepReturningSession(server, socket.conn);
 

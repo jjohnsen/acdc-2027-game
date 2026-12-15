@@ -1,50 +1,34 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Server } from '@signe/room'
-import { keepReturningSession, managePlayerSession } from '../../src/modules/main/sessions.ts'
+import { openOrganizerHud } from '../../src/modules/main/organizer.ts'
+import { keepReturningSession } from '../../src/modules/main/server.ts'
+import { createWorld, signal } from '../helpers/player.mjs'
 
-test('session management restricts permissions, kicks connections, and deletes only offline target sessions', async () => {
-    const makeSignal = initial => {
-        let value = initial
-        const property = () => value
-        property.set = next => { value = next }
-        return property
-    }
-    const target = { id: 'judge', isConnected: makeSignal(true) }
-    const map = { players: makeSignal({ judge: target, player: { id: 'player', isConnected: makeSignal(false) } }) }
+test('only organizers can kick, and only other players', () => {
+    const world = createWorld()
     const closed = []
-    const deleted = []
-    let connections = [
-        { id: 'judge-connection', state: { publicId: 'judge' }, close: (...args) => closed.push(args) },
-        { id: 'other-connection', state: { publicId: 'player' }, close: () => assert.fail('Unrelated connection closed') }
-    ]
-    const runtime = {
-        room: {
-            getConnections: () => connections,
-            storage: { list: async () => new Map([
-                ['session:judge-one', { publicId: 'judge' }],
-                ['session:judge-two', { publicId: 'judge' }],
-                ['session:player-one', { publicId: 'player' }]
-            ]) }
-        },
-        deleteSession: async id => deleted.push(id)
+    const join = (id, role) => {
+        const player = Object.assign(world.player(id), {
+            name: id, isConnected: signal(true), conn: { close: (...args) => closed.push([id, ...args]) }
+        })
+        player.role.set(role)
+        return player
     }
-    await assert.rejects(managePlayerSession({ id: 'player' }, map, runtime, 'kick', 'judge'), /Organizer permission/)
-    await assert.rejects(managePlayerSession({ id: 'admin' }, map, runtime, 'kick', 'admin'), /own session/)
-    await assert.rejects(managePlayerSession({ id: 'admin' }, map, runtime, 'kick', {}), /Invalid player ID/)
-    await assert.rejects(managePlayerSession({ id: 'admin' }, map, runtime, 'kick', 'missing'), /no longer/)
-    await assert.rejects(managePlayerSession({ id: 'admin' }, map, runtime, 'delete-session', 'judge'), /Kick the player/)
-    assert.deepEqual(deleted, [])
-    await managePlayerSession({ id: 'admin' }, map, runtime, 'kick', 'judge')
-    assert.deepEqual(closed, [[4401, 'Kicked by organizer']])
-    assert.deepEqual(deleted, [])
-    connections = connections.filter(connection => connection.state.publicId !== 'judge')
-    await managePlayerSession({ id: 'admin' }, map, runtime, 'kick', 'judge')
-    assert.equal(target.isConnected(), false)
-    await managePlayerSession({ id: 'admin' }, map, runtime, 'delete-session', 'judge')
-    assert.deepEqual(deleted, ['judge-one', 'judge-two'])
-    assert.equal(map.players().judge, undefined)
-    assert.equal(map.players().player.id, 'player')
+    const admin = join('admin', 'organizer')
+    const judge = join('judge', 'judge')
+    const map = { players: () => ({ admin, judge }) }
+
+    openOrganizerHud(judge, map)
+    assert.equal(judge.guis.size, 0)
+    openOrganizerHud(admin, map)
+    const hud = admin.guis.get('organizer-hud')
+    for (const targetId of ['admin', 'missing']) hud.emit('kick', { targetId })
+    assert.deepEqual(closed, [])
+    hud.emit('kick', { targetId: 'judge' })
+    assert.deepEqual(closed, [['judge', 4401, 'Kicked by organizer']])
+    assert.equal(judge.isConnected(), false)
+    assert.equal(hud.data.message, 'judge was kicked')
 })
 
 test('session cleanup keeps a player who returns after the session expired', async () => {

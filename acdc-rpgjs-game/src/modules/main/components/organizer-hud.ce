@@ -14,13 +14,11 @@
                 <p class="organizer-hud-feedback" role="status">{feedback()}</p>
             }
             @if (confirmation()) {
-                <div class="organizer-hud-confirmation" role="group" aria-label="Confirm session action">
-                    <p>{confirmation()?.action === 'kick' ? 'Kick' : 'Delete retained sessions for'} {confirmation()?.name || ''}?</p>
+                <div class="organizer-hud-confirmation" role="group" aria-label="Confirm kick">
+                    <p>Kick {confirmation()?.name || ''}?</p>
                     <div>
-                        <button class="rpg-ui-btn" type="button" click={submitAction} aria-disabled={pendingRequest() ? 'true' : 'false'}>
-                            {pendingRequest() ? 'Pending' : 'Confirm'}
-                        </button>
-                        <button class="rpg-ui-btn" type="button" click={cancelAction} aria-disabled={pendingRequest() ? 'true' : 'false'}>Cancel</button>
+                        <button class="rpg-ui-btn" type="button" click={kick}>Confirm</button>
+                        <button class="rpg-ui-btn" type="button" click={() => confirmation.set(null)}>Cancel</button>
                     </div>
                 </div>
             }
@@ -29,21 +27,20 @@
                 <ul>
                     @for (entry of players()) {
                         <li data-online={entry.isConnected() ? 'true' : 'false'}>
-                            <span>{readValue(entry.name) || entry.id}</span>
+                            <span>{entryName(entry)}</span>
                             <div class="organizer-hud-player-meta">
                                 <small>{roleLabel(readValue(entry.role))}</small>
                                 <small class="organizer-hud-player-status">{entry.isConnected() ? 'Online' : 'Offline'}</small>
                             </div>
-                            @if (entry.id !== engine.playerIdSignal()) {
+                            @if (entry.isConnected() && entry.id !== engine.playerIdSignal()) {
                                 <button
                                     class="organizer-hud-action"
                                     type="button"
-                                    title={actionTitle(entry)}
-                                    aria-label={actionTitle(entry)}
-                                    aria-disabled={pendingRequest() ? 'true' : 'false'}
-                                    click={() => confirmAction(entry)}
+                                    title={`Kick ${entryName(entry)}`}
+                                    aria-label={`Kick ${entryName(entry)}`}
+                                    click={() => confirmation.set({ targetId: entry.id, name: entryName(entry) })}
                                 >
-                                    <DOMElement element={actionIcon(entry)} />
+                                    <DOMElement element={kickIcon()} />
                                 </button>
                             }
                         </li>
@@ -55,9 +52,9 @@
 </DOMContainer>
 
 <script>
-    import { computed, signal, effect, mount } from 'canvasengine'
+    import { computed, signal } from 'canvasengine'
     import { inject, RpgClientEngine, getEntityProp } from '@rpgjs/client'
-    import { createElement as createIconElement, LogOut, Trash2 } from 'lucide'
+    import { createElement as createIconElement, LogOut } from 'lucide'
 
     const { data, onInteraction } = defineProps()
     const engine = inject(RpgClientEngine)
@@ -69,46 +66,16 @@
     const players = computed(() => Object.values(engine.scene.players()).sort((left, right) => Number(right.isConnected()) - Number(left.isConnected())))
     const onlineCount = computed(() => players().filter(entry => entry.isConnected()).length)
     const confirmation = signal(null)
-    const pendingRequest = signal('')
-    const localError = signal('')
-    const feedback = computed(() => localError() || data()?.message || '')
-    let requestTimer
-    effect(() => {
-        const result = data()
-        if (pendingRequest() && result?.requestId === pendingRequest()) {
-            clearTimeout(requestTimer)
-            pendingRequest.set('')
-            confirmation.set(null)
-        }
-    })
-    mount(() => () => clearTimeout(requestTimer))
+    const feedback = computed(() => data()?.message || '')
     const entryName = (entry) => readValue(entry.name) || entry.id
-    const actionTitle = (entry) => `${entry.isConnected() ? 'Kick' : 'Delete sessions for'} ${entryName(entry)}`
-    function actionIcon(entry) {
+    function kickIcon() {
         const element = document.createElement('span')
-        element.appendChild(createIconElement(entry.isConnected() ? LogOut : Trash2, { width: 16, height: 16 }))
+        element.appendChild(createIconElement(LogOut, { width: 16, height: 16 }))
         return { value: element }
     }
-    function confirmAction(entry) {
-        if (pendingRequest()) return
-        localError.set('')
-        confirmation.set({ targetId: entry.id, name: entryName(entry), action: entry.isConnected() ? 'kick' : 'delete-session' })
-    }
-    function cancelAction() {
-        if (!pendingRequest()) confirmation.set(null)
-    }
-    function submitAction() {
-        const action = confirmation()
-        if (!action || pendingRequest()) return
-        const requestId = crypto.randomUUID()
-        pendingRequest.set(requestId)
-        requestTimer = setTimeout(() => {
-            if (pendingRequest() !== requestId) return
-            pendingRequest.set('')
-            confirmation.set(null)
-            localError.set('No response received. Check the roster before retrying.')
-        }, 10000)
-        onInteraction(action.action, { targetId: action.targetId, requestId })
+    function kick() {
+        onInteraction('kick', { targetId: confirmation().targetId })
+        confirmation.set(null)
     }
     const roleLabel = (value) => ({
         organizer: 'Organizer',

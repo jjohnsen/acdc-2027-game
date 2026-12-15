@@ -8,7 +8,7 @@ import {
 
 import { getAccount, type Role } from './accounts'
 import { getTeam } from './teams'
-import { configureSessionManagement } from './sessions'
+import { openOrganizerHud } from './organizer'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
 import { loadProgress } from './player-progress'
@@ -120,7 +120,7 @@ export const player: RpgPlayerHooks = {
     onJoinMap(player, map) {
         console.log(`[JOIN MAP] Player: ${player.id} Map: ${map.id}`)
 
-        configureSessionManagement(player, map)
+        openOrganizerHud(player, map)
 
         player.setComponentsTop([
             playerLabel('{name}', {
