@@ -19,9 +19,40 @@
         width: 100vw;
         overflow: hidden;
       }
+      /* Wait before showing, so quick map changes do not flash the spinner. */
+      #loading {
+        --rpg-ui-splash-background: #102c52;
+        --rpg-ui-splash-color: #ffca02;
+        transition: opacity 200ms ease 250ms, visibility 0s;
+      }
+      #loading[data-leaving="true"] {
+        visibility: hidden;
+        transition: opacity 200ms ease, visibility 0s 200ms;
+      }
     </style>
   </head>
   <body>
     <div id="rpg"></div>
+    <div id="loading" class="rpg-ui-splash" role="status" data-leaving="true">
+      <div class="rpg-ui-splash__spinner" aria-hidden="true">
+        <i style="--segment: 0"></i>
+        <i style="--segment: 1"></i>
+        <i style="--segment: 2"></i>
+        <i style="--segment: 3"></i>
+        <i style="--segment: 4"></i>
+        <i style="--segment: 5"></i>
+        <i style="--segment: 6"></i>
+        <i style="--segment: 7"></i>
+        <i style="--segment: 8"></i>
+        <i style="--segment: 9"></i>
+      </div>
+      <p class="rpg-ui-splash__label">Loading…</p>
+    </div>
+    <script>
+      // Signed-out players go straight to the login form. Same key as in client.ts.
+      if (localStorage.getItem("acdc-quest-account")) {
+        document.getElementById("loading").removeAttribute("data-leaving");
+      }
+    </script>
   </body>
 </html>

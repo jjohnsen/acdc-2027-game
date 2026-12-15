@@ -7,6 +7,7 @@ import ProgressOverlay from './components/progress-overlay.ce'
 import StartMenu from './components/start-menu.ce'
 import MapScene from './components/map-scene.ce'
 import PlayerLabel from './components/player-label.ce'
+import { hideLoading, showLoading } from './loading'
 import './components/organizer-hud.css'
 import './components/progress-overlay.css'
 import './components/start-menu.css'
@@ -30,8 +31,14 @@ if (typeof window !== 'undefined') {
 }
 
 export default defineModule<RpgClient>({
+    engine: {
+        // Show the login form and its error again.
+        onConnectError: hideLoading
+    },
     sceneMap: {
         component: MapScene,
+        onBeforeLoading: showLoading,
+        onAfterLoading: hideLoading,
         onChanges(scene, { partial }) {
             // RPGJS 5.5.2 trusts only the first position after a map change. A late
             // movement reply from the old room can then move the player back, which
