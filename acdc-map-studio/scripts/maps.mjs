@@ -2,17 +2,24 @@ import { publish } from './publish.mjs'
 import { execFileSync } from 'node:child_process'
 import { claimWatcher } from './watcher.mjs'
 import { createHash } from 'node:crypto'
-import { lstatSync, mkdtempSync, readFileSync, rmSync, watch, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, watch, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, resolve } from 'node:path'
+import { delimiter, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const studio = resolve(import.meta.dirname, '..')
 const game = resolve(studio, '../acdc-rpgjs-game')
 const gameRequire = createRequire(join(game, 'package.json'))
 const { TiledParser } = await import(pathToFileURL(gameRequire.resolve('@canvasengine/tiled')))
-const tiled = process.env.TILED_EXE || (process.platform === 'win32'
-  ? 'C:/Program Files/Tiled/tiled.exe' : 'tiled')
+const tiled = process.env.TILED_EXE || defaultTiled()
+
+// Prefer Tiled on PATH, then the bundled Linux wrapper in utils/tiled/.
+function defaultTiled() {
+  if (process.platform === 'win32') return 'C:/Program Files/Tiled/tiled.exe'
+  const onPath = (process.env.PATH ?? '').split(delimiter).some(dir => dir && existsSync(join(dir, 'tiled')))
+  const bundled = join(studio, 'utils/tiled/tiled')
+  return !onPath && process.platform === 'linux' && existsSync(bundled) ? bundled : 'tiled'
+}
 
 function check(condition, message) {
   if (!condition) throw new Error(message)
