@@ -20,12 +20,15 @@ Steps (quote steps that contain spaces):
   press <key>               Press any key, such as Escape, and print open GUIs
   press <key> until <text>  Repeat until the open GUIs contain the text.
                             Without any GUI the text is "no open GUI"
+  battle [species] [level]  Start a wild battle (default: Rattata 3)
   starter <name>            Set the starter
   quest <id> <stage>        Set a quest stage
   reset                     Clear this account's starter and quests
   expect <text>             Fail unless the last step printed this text
   shot <name>               Save test-screenshots/<name>.png
   wait <ms>
+  sounds                    Start logging sounds, then print those played since the
+                            last call and which still loop
 
 Options:
   --as=<account>   Account to play as (default: player). It replaces any open
@@ -158,7 +161,9 @@ async function play(page, { steps, account, url, fresh, starts, screenshots, fai
   }
   const guis = async () => {
     const selected = await page.locator('.start-menu li[data-selected="true"]').allTextContents()
+    const battle = await page.locator('.battle-text, .battle-panel button[data-selected="true"], .battle-numbers').allTextContents()
     return (await view()).guis.map(gui => {
+      if (gui.id === 'battle') return `battle against ${gui.data.foe.name}: ${battle.map(text => text.trim().replace(/\s+/g, ' ')).join(' | ')}`
       if (gui.id === 'rpg-dialog') return `rpg-dialog ${gui.data.speaker ?? ''}: ${gui.data.message}`
       const cursor = gui.id === 'start-menu' ? selected.join('') + ' ' : ''
       return `${gui.id} ${cursor}${JSON.stringify(gui.data)}`.slice(0, 400)
@@ -231,6 +236,9 @@ async function play(page, { steps, account, url, fresh, starts, screenshots, fai
       } finally {
         await page.keyboard.up('Arrow' + direction[0].toUpperCase() + direction.slice(1))
       }
+      // Tall grass can start a battle.
+      const open = await guis()
+      if (open.startsWith('battle')) return open
       const end = await settled()
       if (end.map !== start.map) return `entered ${await arrival(end)}`
       return `${place(end)}${moved(end) < goal - 8 ? ` blocked after ${(moved(end) / 16).toFixed(1)} tiles` : ''}`
@@ -259,12 +267,18 @@ async function play(page, { steps, account, url, fresh, starts, screenshots, fai
         const open = await guis()
         return open.toLowerCase().includes(text) && open
       }
-      for (let count = 1; count <= 12; count++) {
+      for (let count = 1; count <= 60; count++) {
         await key(name)
-        const open = await until(reached, 600)
+        // A key only skips text in a battle, so there is nothing to wait for.
+        const fighting = await guis().then(open => open.startsWith('battle'), () => false)
+        const open = await until(reached, fighting ? 0 : 600)
         if (open) return open
       }
       throw new Error(`"${text}" did not show. Open: ${await guis()}`)
+    },
+    battle: async (species = 'Rattata', level = '3') => {
+      await request({ command: 'battle', species, level: Number(level) })
+      return (await until(async () => (await guis()).startsWith('battle') && guis(), 3000, 'The battle did not open'))
     },
     starter: async name => describe(await request({ command: 'progress', starter: name })),
     quest: async (id, stage) => describe(await request({ command: 'progress', quests: { [id]: stage ?? '' } })),
@@ -280,6 +294,27 @@ async function play(page, { steps, account, url, fresh, starts, screenshots, fai
       await page.screenshot({ path })
       return path
     },
+    sounds: async () => page.evaluate(() => {
+      const name = howl => String(howl._src).split('/').pop()
+      if (!window.playedSounds) {
+        const started = performance.now()
+        window.playedSounds = []
+        for (const method of ['play', 'fade', 'stop']) {
+          const original = window.Howl.prototype[method]
+          window.Howl.prototype[method] = function (...args) {
+            // Howler calls play with `true` when it only moves within a sound.
+            if (args[1] !== true && !String(this._src).startsWith('data:')) {
+              const time = ((performance.now() - started) / 1000).toFixed(1)
+              window.playedSounds.push(`${time}s ${method === 'play' ? '' : method + ' '}${name(this)}`)
+            }
+            return original.apply(this, args)
+          }
+        }
+        return 'logging'
+      }
+      const looping = window.Howler._howls.filter(howl => howl._sounds.some(sound => !sound._paused && sound._loop)).map(name)
+      return `${window.playedSounds.splice(0).join(', ') || 'none'} | still looping: ${looping.join(', ') || 'none'}`
+    }),
     wait: async ms => {
       await page.waitForTimeout(Number(ms) || 0)
       return ''

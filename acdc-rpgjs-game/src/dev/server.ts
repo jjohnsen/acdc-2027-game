@@ -1,5 +1,7 @@
 import { Direction } from '@rpgjs/common'
 import type { RpgPlayer, RpgServer } from '@rpgjs/server'
+import { startWildBattle } from '../modules/main/battle'
+import { species, type SpeciesName } from '../modules/main/battle/data'
 import { maps } from '../modules/main/maps/index'
 import { getQuestStage, resetProgress, setProgress } from '../modules/main/player-progress'
 import { quests, type QuestId, type QuestProgress } from '../modules/main/quests'
@@ -101,6 +103,12 @@ async function runDevCommand(player: RpgPlayer, request: DevRequest) {
             await jump(player, position)
         }
         if (request.command === 'near') await near(player, request.name)
+        if (request.command === 'battle') {
+            if (!Object.hasOwn(species, request.species)) {
+                throw new Error(`Unknown Pokémon "${request.species}". Known: ${Object.keys(species).join(', ')}`)
+            }
+            startWildBattle(player, { name: request.species as SpeciesName, level: request.level })
+        }
         if (request.command === 'progress') await progress(player, request)
         reply({ state: state(player) })
     } catch (error) {

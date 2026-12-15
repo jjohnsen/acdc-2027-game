@@ -14,6 +14,16 @@
   "version": "1.10",
   "tiles": [
     {
+      "id": 13,
+      "properties": [
+        {
+          "name": "tallGrass",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
       "id": 22,
       "properties": [
         {

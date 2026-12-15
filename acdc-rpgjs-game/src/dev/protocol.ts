@@ -7,6 +7,7 @@ export type DevCommand =
     | { command: 'state' }
     | { command: 'goto', map: string, x: number, y: number }
     | { command: 'near', name: string }
+    | { command: 'battle', species: string, level: number }
     | { command: 'progress', starter?: string, quests?: Record<string, string>, reset?: boolean }
 
 export type DevRequest = DevCommand & { requestId: string }

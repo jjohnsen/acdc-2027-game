@@ -5,7 +5,8 @@ Run commands from the repo root. Setup, controls and deployment are in
 [README.md](README.md). Use the `character-sprite` skill
 (`.claude/skills/character-sprite/SKILL.md`) for character art and the
 `game-dialogue` skill (`.claude/skills/game-dialogue/SKILL.md`) for any text
-players read. Follow [design/README.md](design/README.md) for UI, colors, logos
+players read. Use the `game-audio` skill (`.claude/skills/game-audio/SKILL.md`) for
+sounds and music. Follow [design/README.md](design/README.md) for UI, colors, logos
 and event art.
 
 ## Test

@@ -1,0 +1,32 @@
+# A wild Pokémon ends a player without a starter. Oak's lab patches them up.
+reset
+goto pallet-town 274 600
+walk right 2
+expect battle against
+expect 11/ 11
+press Enter until ▶FIGHT
+press Enter until 0/ 11
+press Enter until You fainted
+# The last message stays until the player presses a button.
+wait 6000
+press ArrowUp
+expect Mostly in that direction
+press Enter
+# No keys while the map changes, because one could close Oak's message unread.
+wait 4000
+talk
+expect We found most of you
+state
+expect oaks-lab
+walk up 1
+# With a starter, the player chooses moves, wins and walks on.
+goto pallet-town 274 600
+starter Charmander
+battle Rattata 2
+expect 18/ 18
+press Enter until ▶FIGHT
+press Enter until ▶SCRATCH
+press ArrowDown until ▶EMBER
+press Enter until no open GUI
+walk left 1
+expect pallet-town

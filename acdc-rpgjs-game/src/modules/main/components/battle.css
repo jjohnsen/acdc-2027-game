@@ -1,0 +1,192 @@
+/* Positions follow FireRed's 240x160 battle screen; --px is one GBA pixel. */
+.battle-layer {
+    --px: max(1px, min(100vw / 240, 100vh / 160));
+    background: #000;
+    color: #404040;
+    font: 700 calc(var(--px) * 9) / 1 ui-monospace, 'Courier New', monospace;
+    letter-spacing: 0;
+    animation: battle-open 700ms steps(8) both;
+}
+
+.battle-stage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--px) * 240);
+    height: calc(var(--px) * 160);
+    margin: calc(var(--px) * -80) 0 0 calc(var(--px) * -120);
+    overflow: hidden;
+    transition: opacity 400ms steps(6);
+}
+
+.battle-stage[data-ending="true"] { opacity: 0; }
+.battle-stage[data-shake="hard"] { animation: battle-shake 90ms steps(2) 8; }
+
+.battle-scene {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--px) * 112);
+    overflow: hidden;
+    background: url(/battle/grass.png) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+.battle-fighter {
+    position: absolute;
+    width: calc(var(--px) * 64);
+    height: calc(var(--px) * 64);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    transition: transform 500ms steps(12), opacity 200ms;
+}
+
+.battle-foe { left: calc(var(--px) * 144); top: calc(var(--px) * 8); }
+.battle-ally { left: calc(var(--px) * 40); top: calc(var(--px) * 48); }
+.battle-foe[data-state="enter"] { transform: translateX(calc(var(--px) * -210)); }
+.battle-ally[data-state="enter"] { transform: translateX(calc(var(--px) * 210)); }
+.battle-foe[data-state="attack"] { transform: translate(calc(var(--px) * -14), calc(var(--px) * 8)); transition-duration: 120ms; }
+.battle-ally[data-state="attack"] { transform: translate(calc(var(--px) * 14), calc(var(--px) * -8)); transition-duration: 120ms; }
+.battle-fighter[data-state="hit"] { animation: battle-hit 120ms steps(1) 4; }
+.battle-fighter[data-state="faint"] { transform: translateY(calc(var(--px) * 40)); opacity: 0; }
+
+/* The middle frame of the last row: standing, seen from behind. */
+.battle-ally[data-person="true"] {
+    top: calc(var(--px) * 42);
+    background-size: 300% 400%;
+    background-position: 50% 100%;
+}
+
+/* Only the shoes are left, on top of the blood. */
+.battle-ally[data-state="gone"] { z-index: 2; clip-path: inset(93.75% 0 0 0); }
+
+.battle-blood {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.battle-box {
+    position: absolute;
+    box-sizing: border-box;
+    padding: calc(var(--px) * 3) calc(var(--px) * 6);
+    background: #f8f8d8;
+    border: calc(var(--px) * 2) solid #404040;
+    border-radius: calc(var(--px) * 4) calc(var(--px) * 2);
+    box-shadow: inset 0 0 0 var(--px) #d8d0b0, calc(var(--px) * 2) calc(var(--px) * 2) 0 #506858;
+    text-shadow: var(--px) var(--px) 0 #d8d0b0;
+}
+
+.battle-foe-box { left: calc(var(--px) * 12); top: calc(var(--px) * 14); width: calc(var(--px) * 102); height: calc(var(--px) * 26); }
+.battle-ally-box { left: calc(var(--px) * 126); top: calc(var(--px) * 76); width: calc(var(--px) * 106); height: calc(var(--px) * 33); }
+.battle-name { display: flex; justify-content: space-between; font-size: calc(var(--px) * 8); }
+
+.battle-hp {
+    display: flex;
+    align-items: center;
+    width: calc(var(--px) * 66);
+    height: calc(var(--px) * 7);
+    margin: calc(var(--px) * 2) 0 0 auto;
+    padding: var(--px);
+    box-sizing: border-box;
+    background: #506858;
+    border-radius: calc(var(--px) * 2);
+}
+
+.battle-hp b {
+    width: calc(var(--px) * 15);
+    color: #f8b050;
+    font-size: calc(var(--px) * 6);
+    text-align: center;
+    text-shadow: none;
+}
+
+.battle-hp i { flex: 1; height: calc(var(--px) * 3); background: #384038; box-shadow: 0 0 0 var(--px) #f8f8f8; }
+.battle-hp u { display: block; height: 100%; background: #58d080; }
+.battle-hp u[data-level="middle"] { background: #f8c800; }
+.battle-hp u[data-level="low"] { background: #f85838; }
+.battle-numbers { margin-top: calc(var(--px) * 1); font-size: calc(var(--px) * 7); text-align: right; }
+
+.battle-text {
+    position: absolute;
+    inset: calc(var(--px) * 112) 0 0;
+    box-sizing: border-box;
+    padding: calc(var(--px) * 9) calc(var(--px) * 12);
+    background: #285068;
+    border: calc(var(--px) * 2) solid #404040;
+    box-shadow: inset 0 0 0 calc(var(--px) * 2) #c8a848, inset 0 0 0 calc(var(--px) * 3) #f8f8f8;
+    color: #f8f8f8;
+    text-shadow: var(--px) var(--px) 0 #605870;
+    cursor: pointer;
+}
+
+.battle-text p { margin: 0; line-height: 1.6; white-space: pre-line; }
+
+.battle-text[data-waiting="true"]::after {
+    content: "▼";
+    position: absolute;
+    right: calc(var(--px) * 10);
+    bottom: calc(var(--px) * 6);
+    font-size: calc(var(--px) * 8);
+    color: #f85030;
+    animation: battle-waiting 0.8s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes battle-waiting { to { transform: translateY(calc(var(--px) * 2)); } }
+
+.battle-panel {
+    position: absolute;
+    bottom: 0;
+    display: grid;
+    box-sizing: border-box;
+    height: calc(var(--px) * 48);
+    padding: calc(var(--px) * 7) calc(var(--px) * 5);
+    background: #f8f8f8;
+    border: calc(var(--px) * 2) solid #404040;
+    border-radius: calc(var(--px) * 3);
+    box-shadow: inset 0 0 0 calc(var(--px) * 2) #7068a0;
+    text-shadow: var(--px) var(--px) 0 #d0d0c8;
+}
+
+.battle-menu { right: 0; width: calc(var(--px) * 120); grid-template-columns: 1fr 1.25fr; }
+.battle-moves { left: 0; width: calc(var(--px) * 164); grid-template: 1fr 1fr / 1fr 1fr; }
+.battle-move-info { right: 0; width: calc(var(--px) * 76); align-content: space-evenly; }
+.battle-move-info p { margin: 0 calc(var(--px) * 4); font-size: calc(var(--px) * 8); }
+
+.battle-panel button {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-shadow: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.battle-moves button { font-size: calc(var(--px) * 8); }
+.battle-panel button span { width: calc(var(--px) * 8); visibility: hidden; font-size: calc(var(--px) * 8); }
+.battle-panel button[data-selected="true"] span { visibility: visible; }
+
+@keyframes battle-open {
+    0%, 30% { background: #fff; clip-path: inset(50% 0); }
+    15% { background: #000; clip-path: inset(0); }
+    100% { clip-path: inset(0); }
+}
+
+@keyframes battle-shake {
+    0% { transform: translate(calc(var(--px) * 5), calc(var(--px) * -4)); }
+    50% { transform: translate(calc(var(--px) * -5), calc(var(--px) * 4)); }
+}
+
+@keyframes battle-hit { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .battle-layer, .battle-stage[data-shake="hard"], .battle-fighter[data-state="hit"] { animation: none; }
+}

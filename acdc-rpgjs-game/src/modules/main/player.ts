@@ -8,6 +8,7 @@ import {
 
 import { getAccount, type Role } from './accounts'
 import { getTeam } from './teams'
+import { rescueGreeting } from './battle'
 import { openOrganizerHud } from './organizer'
 import { professorOak } from './portraits'
 import { playerSprites } from './sprites'
@@ -134,8 +135,9 @@ export const player: RpgPlayerHooks = {
             })
         ])
 
-        if (map.id === 'oaks-lab' && !player.starter()) {
-            void player.showText(oakGreeting(player), professorOak)
+        if (map.id === 'oaks-lab') {
+            const greeting = rescueGreeting(player) ?? (player.starter() ? undefined : oakGreeting(player))
+            if (greeting) void player.showText(greeting, professorOak)
         }
     },
 

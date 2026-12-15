@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="Pallet Town [fc71b93cd6f6f9c0]" tilewidth="16" tileheight="16" tilecount="1472" columns="32">
+<tileset version="1.10" tiledversion="1.12.2" name="Pallet Town [3d28bd568da3c538]" tilewidth="16" tileheight="16" tilecount="1472" columns="32">
  <image source="pallet-town.png" width="512" height="736"/>
+ <tile id="13">
+  <properties>
+   <property name="tallGrass" type="bool" value="true"/>
+  </properties>
+ </tile>
  <tile id="22">
   <properties>
    <property name="collision" type="bool" value="true"/>

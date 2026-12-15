@@ -4,6 +4,7 @@ import { player } from './player'
 import { getAccount } from "./accounts";
 import { registerProgressServer } from './player-progress';
 import { maps } from './maps/index';
+import { checkTallGrass } from './battle';
 
 // On login, RPGJS 5.4.2 prepares the session and then cleans up sessions that
 // disconnected more than five minutes ago. The prepared session still has its old
@@ -60,5 +61,8 @@ export default defineModule<RpgServer>({
     }
   },
   player,
+  map: {
+    onTick: map => checkTallGrass(map)
+  },
   maps
 });

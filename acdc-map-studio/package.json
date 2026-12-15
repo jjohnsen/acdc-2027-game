@@ -7,5 +7,8 @@
     "watch": "node scripts/maps.mjs --watch",
     "test": "node --test scripts/maps.test.mjs scripts/import-firered.test.mjs",
     "import:firered": "node scripts/import-firered.mjs"
+  },
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7"
   }
 }

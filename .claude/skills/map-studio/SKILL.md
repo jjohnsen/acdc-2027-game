@@ -27,6 +27,10 @@ in Tiled before you edit and to reload afterwards.
 - **Collision:** set the Boolean `collision` on tiles in the tileset. The engine reads
   the top tile at each height, so check overlays and other uses of the tile. Use a
   separate tile if the same art must be walkable elsewhere.
+- **Tall grass:** set the Boolean `tallGrass` on tiles where wild Pokémon appear. They
+  are listed in `acdc-rpgjs-game/src/modules/main/battle/data.ts`. Get their pictures with
+  `node acdc-map-studio/scripts/import-battle-art.mjs pidgey/front`, and add their cries
+  with the `game-audio` skill.
 - **Animated tiles:** place the frames side by side in one atlas row. The renderer
   ignores other positions.
 - **New map:** add it to `maps.config.json`, `devServer.mapIds` in `vite.config.ts`
