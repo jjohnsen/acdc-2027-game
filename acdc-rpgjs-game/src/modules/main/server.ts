@@ -2,13 +2,13 @@ import { defineModule } from "@rpgjs/common";
 import { RpgServer } from "@rpgjs/server";
 import { player } from './player'
 import { getAccount } from "./accounts";
-import { registerSessionServer } from './sessions';
+import { keepReturningSession, registerSessionServer } from './sessions';
 import { registerProgressServer } from './player-progress';
 import { maps } from './maps/index';
 
 export default defineModule<RpgServer>({
   engine: {
-    auth(server, socket) {
+    async auth(server, socket) {
       const { token } = socket.handshake.query;
 
       if (typeof token !== "string") {
@@ -25,6 +25,7 @@ export default defineModule<RpgServer>({
       // Link this room to its server and reject reconnects during session deletion.
       registerSessionServer(server, playerId);
       registerProgressServer(server);
+      await keepReturningSession(server, socket.conn);
 
       // TODO: Enforce one active session per player across all rooms.
       // Current implementation only enforces exclusivity within a room.

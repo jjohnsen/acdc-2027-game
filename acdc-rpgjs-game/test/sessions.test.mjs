@@ -50,6 +50,28 @@ test('session management restricts permissions, kicks connections, and deletes o
 	assert.equal(map.players().player.id, 'player')
 })
 
+test('session cleanup keeps a player who returns after the session expired', async () => {
+	const { Server } = await import('@signe/room')
+	const { keepReturningSession } = await tsImport('../src/modules/main/sessions.ts', import.meta.url)
+	const stored = new Map()
+	const storage = {
+		get: async key => structuredClone(stored.get(key)),
+		put: async (key, value) => { stored.set(key, structuredClone(value)) },
+		delete: async key => stored.delete(key),
+		list: async ({ prefix = '' } = {}) => new Map([...stored].filter(([key]) => key.startsWith(prefix)))
+	}
+	const server = new Server({ id: 'lobby-1', storage, getConnections: () => [] })
+	server.getSubRoom = async () => ({})
+	const session = () => ({ publicId: 'player', connected: false, disconnectedAt: Date.now() - 60 * 60 * 1000 })
+	stored.set('session:returning', session())
+	stored.set('session:gone', session())
+
+	await keepReturningSession(server, { id: 'returning' })
+	await server.garbageCollector({ sessionExpiryTime: 5 * 60 * 1000 })
+	assert.equal(stored.get('session:returning')?.publicId, 'player')
+	assert.equal(stored.has('session:gone'), false)
+})
+
 test('logout clears the account before reloading stale map and player state', async () => {
 	const calls = []
 	const buttons = []

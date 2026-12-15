@@ -28,6 +28,18 @@ export function registerSessionServer(server: RpgServerEngine, playerId: string)
 	if (room) roomServers.set(room, server as unknown as SessionRuntime)
 }
 
+// On login, RPGJS 5.4.2 prepares the session and then cleans up sessions that
+// disconnected more than five minutes ago. The prepared session still has its old
+// disconnect time, so a returning player loses it and gets a random player ID.
+// Mark it as connected before the cleanup runs.
+export async function keepReturningSession(server: RpgServerEngine, connection: unknown) {
+	const runtime = server as unknown as {
+		getPrivateId(connection: unknown): string
+		updateSessionConnection(privateId: string, connected: boolean): Promise<void>
+	}
+	await runtime.updateSessionConnection(runtime.getPrivateId(connection), true)
+}
+
 export async function managePlayerSession(
 	actor: Pick<RpgPlayer, 'id'>,
 	map: Pick<RpgMap, 'players'>,
