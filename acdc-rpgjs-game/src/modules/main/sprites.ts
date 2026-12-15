@@ -6,5 +6,6 @@ export const playerSprites = [
     'thoms.s',
     'security',
     'ai-enthusiast',
-    'tester'
+    'tester',
+    'it-consultant'
 ]
