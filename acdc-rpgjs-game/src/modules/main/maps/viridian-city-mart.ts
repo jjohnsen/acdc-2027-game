@@ -72,7 +72,7 @@ export function marketplaceEvents() {
             activeTrials.set(player, offer.name)
             await player.showText(`${offer.name} is ready! Try the demo at the terminal above the counter.`, { speaker })
         })),
-        WalkingNpc('MartYoungster', 'hero', 'Junior Developer',
+        WalkingNpc('MartYoungster', 'it-consultant', 'Junior Developer',
             'I tried Cloud Compute for my homework. It found 16 ways to get the same wrong answer.', 'x'),
         WalkingNpc('MartShopper', 'female', 'Shopper',
             'I use Cloud Storage for my backups. My last backup used to be a sticky note.', 'y')

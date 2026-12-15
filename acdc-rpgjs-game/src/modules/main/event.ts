@@ -1,4 +1,5 @@
 import { Move, type EventDefinition, type RpgPlayer } from '@rpgjs/server'
+import { talkingFace } from './portraits'
 
 async function showFieldText(player: RpgPlayer, text: string, fullWidth = false) {
     player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
@@ -20,7 +21,7 @@ export function Npc(graphic = 'female', text: NpcText = 'Hello World !', speaker
             const message = typeof text === 'function' ? text(player) : randomText(text)
             if (speaker !== undefined) {
                 player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-                await player.showText(message, { speaker, talkWith: this })
+                await player.showText(message, { speaker, talkWith: this, face: talkingFace(graphic) })
             } else {
                 await showFieldText(player, message)
             }
@@ -57,7 +58,7 @@ export function WalkingNpc(name: string, graphic: string, speaker: string, text:
         },
         async onAction(player) {
             player.playSound('rpgjs-ui-confirm', { volume: 0.35 })
-            await player.showText(randomText(text), { speaker, talkWith: this })
+            await player.showText(randomText(text), { speaker, talkWith: this, face: talkingFace(graphic) })
         }
     }
     return { id: name, event, hitbox: { width: 12, height: 12 } }

@@ -107,7 +107,61 @@
     outline-offset: 2px;
 }
 
+/* Talking portraits are 64 x 64. Show them at 2x, like the map. */
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"][data-has-face="true"] {
+    --rpg-ui-dialogue-portrait-width: 128px;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"][data-has-face="true"] .rpg-ui-dialog:not(:has([data-has-choices="true"])) {
+    height: min(158px, 100%);
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-face {
+    border-bottom: 0;
+}
+
+.rpg-ui-dialog-layer .rpg-ui-dialog-face > * {
+    top: auto;
+    bottom: 0;
+    width: var(--rpg-ui-dialogue-portrait-width) !important;
+    height: var(--rpg-ui-dialogue-portrait-width) !important;
+}
+
+/* Use whole-number scales so every pixel gets the same size. */
+.rpg-ui-dialog-layer .rpg-ui-dialog-face > * > * {
+    image-rendering: pixelated;
+    transform: scale(2) !important;
+}
+
+@media (max-width: 640px) {
+    .rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"][data-has-face="true"] {
+        --rpg-ui-dialogue-portrait-width: 64px;
+    }
+
+    .rpg-ui-dialog-layer .rpg-ui-dialog-container[data-position="bottom"][data-has-face="true"] .rpg-ui-dialog:not(:has([data-has-choices="true"])) {
+        height: min(122px, 100%);
+    }
+
+    /* The arrow sits beside the portrait, so the text needs no space below it. */
+    .rpg-ui-dialog-layer .rpg-ui-dialog-container[data-has-face="true"] .rpg-ui-dialog-body[data-has-choices="false"] > :first-child {
+        padding-bottom: 0;
+    }
+
+    .rpg-ui-dialog-layer .rpg-ui-dialog-face > * > * {
+        transform: scale(1) !important;
+    }
+}
+
+/* Close the mouth when the text has finished typing. */
+.rpg-ui-dialog-layer .rpg-ui-dialog:has(.rpg-ui-dialog-continue, .rpg-ui-dialog-choices) .rpg-ui-dialog-face * {
+    background-position: 0 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .rpg-ui-dialog-layer .rpg-ui-dialog-face * {
+        background-position: 0 0 !important;
+    }
+
     .rpg-ui-dialog-layer .rpg-ui-dialog-continue > span {
         animation: none;
     }
