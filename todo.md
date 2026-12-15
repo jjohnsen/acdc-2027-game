@@ -11,7 +11,6 @@ organizer. The role checks below protect nothing until this is fixed.
 
 - [ ] Send credentials from `client.ts` to a server endpoint that returns a signed token.
 - [ ] Verify the token in `auth()` in `modules/main/server.ts`.
-- [ ] Remove the `console.log` in `client.ts` that prints the password.
 
 ### Restrict the debug tools to organizers
 

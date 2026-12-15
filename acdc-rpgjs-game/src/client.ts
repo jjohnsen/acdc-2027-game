@@ -18,19 +18,9 @@ startGame({
         allowSignUp: false,
         storageKey,
         signIn: async (credentials) => {
-          console.log("Sign-in:", credentials);
           showLoading();
-          return {
-            token: credentials.identifier
-          };          
-
-          // const response = await fetch("/api/sign-in", {
-          //   method: "POST",
-          //   headers: { "content-type": "application/json" },
-          //   body: JSON.stringify(credentials),
-          // });
-          // if (!response.ok) throw new Error("Sign-in failed");
-          // return response.json();
+          // Passwords are not checked yet. See todo.md.
+          return { token: credentials.identifier };
         },
       },
     }),

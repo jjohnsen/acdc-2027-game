@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 import { provideClientGlobalConfig, provideClientModules, Presets, withMobile, type RpgClientEngine } from "@rpgjs/client";
-import { provideMain } from "../modules/main";
 import { provideTiledMap } from "@rpgjs/tiledmap/client";
 import mainClient from "../modules/main/client";
 import { portraitSheets } from "../modules/main/portraits";
@@ -12,7 +11,6 @@ export default {
       basePath: "map",
     }),
     provideClientGlobalConfig(),
-    provideMain(),
     provideClientModules([
       mainClient,
       withMobile(),
