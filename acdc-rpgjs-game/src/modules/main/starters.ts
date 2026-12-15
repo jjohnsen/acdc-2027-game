@@ -1,6 +1,6 @@
 import type { RpgPlayer } from '@rpgjs/server'
 import { selectStarter } from './player-progress'
-import { professorOak } from './portraits'
+import { professorOak, rivalChallenger } from './portraits'
 
 export const starters = [
     {
@@ -54,5 +54,5 @@ export async function chooseStarter(player: RpgPlayer, starter: Starter) {
         return
     }
     await player.showText(`${starter.name} is your partner now! That's one teammate who won't miss stand-up.`, professorOak)
-    await player.showText(starter.reaction, { speaker: 'Rival Challenger' })
+    await player.showText(starter.reaction, rivalChallenger)
 }

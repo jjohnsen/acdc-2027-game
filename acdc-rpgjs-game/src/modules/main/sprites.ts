@@ -13,5 +13,6 @@ export const playerSprites = [
     'marius-b',
     'ragnhild-baumann',
     'carlos-briceno',
-    'town-guide-tom'
+    'town-guide-tom',
+    'rival-ruby'
 ]

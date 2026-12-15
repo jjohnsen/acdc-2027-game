@@ -16,7 +16,7 @@ export const oaksLab = {
 
         oak,
 
-        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'hero', 'Rival Challenger',
+        TiledNpc('LOCALID_OAKS_LAB_RIVAL', 'rival-ruby', 'Rival Challenger',
             [
                 "Ha! My AI says my Pokémon is 300% better than yours. It also says I have twelve Pokémon. I have one.",
                 "My architecture diagram has forty-seven boxes and a dragon. The judges will be too afraid to ask questions.",
