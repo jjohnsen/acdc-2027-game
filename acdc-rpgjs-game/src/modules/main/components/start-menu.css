@@ -1,0 +1,102 @@
+/* Layout follows the 240x160 GBA screen; --px is one GBA pixel. */
+.start-menu-layer {
+    --px: max(1.5px, min(100vw / 240, 100vh / 160));
+    --menu-text: #626262;
+    --menu-shadow: #d5d5cd;
+    --menu-frame: #626262;
+    --menu-frame-light: #d5d5cd;
+    pointer-events: none !important;
+    font: 700 calc(var(--px) * 9) / 1 ui-monospace, 'Courier New', monospace;
+    letter-spacing: 0;
+}
+
+.start-menu-stage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--px) * 240);
+    height: calc(var(--px) * 160);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.start-menu,
+.start-menu-panel,
+.start-menu-help {
+    position: absolute;
+    box-sizing: border-box;
+    background: #fff;
+    border: calc(var(--px) * 2) solid var(--menu-frame);
+    border-radius: calc(var(--px) * 3);
+    box-shadow: inset 0 0 0 calc(var(--px) * 1) var(--menu-frame-light);
+    color: var(--menu-text);
+    text-shadow: var(--px) var(--px) 0 var(--menu-shadow);
+    pointer-events: auto;
+}
+
+.start-menu {
+    top: calc(var(--px) * 8);
+    left: calc(var(--px) * 172);
+    width: calc(var(--px) * 60);
+    padding: calc(var(--px) * 4) 0;
+}
+
+.start-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.start-menu li {
+    display: flex;
+    align-items: center;
+    height: calc(var(--px) * 15);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.start-menu-cursor {
+    width: calc(var(--px) * 8);
+    margin-left: calc(var(--px) * 1);
+    visibility: hidden;
+    font-size: calc(var(--px) * 8);
+}
+
+.start-menu li[data-selected="true"] .start-menu-cursor {
+    visibility: visible;
+}
+
+.start-menu-panel {
+    top: calc(var(--px) * 8);
+    left: calc(var(--px) * 8);
+    width: calc(var(--px) * 160);
+    height: calc(var(--px) * 104);
+    padding: calc(var(--px) * 8);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.start-menu-panel h2 {
+    margin: 0 0 calc(var(--px) * 8);
+    font-size: calc(var(--px) * 9);
+}
+
+.start-menu-panel p {
+    margin: 0 0 calc(var(--px) * 5);
+    font-size: calc(var(--px) * 8);
+    line-height: 1.4;
+}
+
+.start-menu-help {
+    top: calc(var(--px) * 120);
+    left: 0;
+    width: calc(var(--px) * 240);
+    height: calc(var(--px) * 40);
+    padding: calc(var(--px) * 6) calc(var(--px) * 8);
+    border-radius: 0;
+    white-space: pre-line;
+    line-height: 1.5;
+    font-size: calc(var(--px) * 9);
+    pointer-events: none;
+}

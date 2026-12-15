@@ -10,9 +10,9 @@ import { getTeam } from './teams'
 import { configureSessionManagement } from './sessions'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
-import { isCodexUnlocked, oaksDeployment } from './quests/oaks-deployment'
-import { applyProgress, getQuestStage, progressStore } from './player-progress'
+import { applyProgress, progressStore } from './player-progress'
 import { toggleProgressOverlay } from './progress-overlay'
+import { openStartMenu } from './start-menu'
 
 // Extend RPGJS with custom player properties.
 // https://v5.rpgjs.dev/hooks/server-player-hooks
@@ -169,17 +169,7 @@ export const player: RpgPlayerHooks = {
                     console.error(`[PLAYER PROGRESS] Failed to refresh progress for ${player.id}:`, error)
                 }
             }
-            player.callMainMenu({
-                entries: isCodexUnlocked(getQuestStage(player, oaksDeployment.id)) ? [{
-                    id: 'acdc-codex',
-                    label: 'ACDC Codex',
-                    before: 'exit',
-                    panel: {
-                        title: 'ACDC Codex',
-                        list: [{ id: 'starter', title: player.starter(), subtitle: 'Starter Pokémon' }]
-                    }
-                }] : []
-            })
+            openStartMenu(player)
         }
         if (action === 'progress-overlay') {
             await toggleProgressOverlay(player)

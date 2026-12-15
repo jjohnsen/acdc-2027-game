@@ -1,0 +1,137 @@
+<DOMContainer width="100%" height="100%" class="start-menu-layer" controls={controls}>
+    <div class="start-menu-stage">
+        <nav class="start-menu" aria-label="Start menu">
+            <ul>
+                @for (entry of entries()) {
+                    <li
+                        data-selected={entry.id === selectedId() ? 'true' : 'false'}
+                        click={() => choose(entry.id)}
+                    >
+                        <span class="start-menu-cursor">▶</span>{entry.label}
+                    </li>
+                }
+            </ul>
+        </nav>
+        @if (view()) {
+            <section class="start-menu-panel" aria-live="polite" click={() => view.set(null)}>
+                <h2>{view()?.title}</h2>
+                @for (line of view()?.lines ?? []) {
+                    <p>{line}</p>
+                }
+            </section>
+        }
+        <footer class="start-menu-help">{help()}</footer>
+    </div>
+</DOMContainer>
+
+<script>
+    import { computed, signal, mount } from 'canvasengine'
+    import { inject, RpgClientEngine, getKeyboardControlBind, menuGamepadControls } from '@rpgjs/client'
+
+    const { data, onInteraction } = defineProps()
+    const engine = inject(RpgClientEngine)
+    const keyboardControls = engine.globalConfig.keyboardControls
+    const cursor = signal(0)
+    const view = signal(null)
+    const info = computed(() => data() ?? {})
+
+    const entries = computed(() => {
+        const state = info()
+        return [
+            ...(state.codex ? [{ id: 'codex', label: 'CODEX', help: 'Review the ACDC entries\nyou have unlocked.' }] : []),
+            { id: 'pokemon', label: 'POKéMON', help: 'Check and organize POKéMON that are\ntraveling with you in your party.' },
+            { id: 'bag', label: 'BAG', help: 'Equipped with pockets for storing items\nyou bought, received, or found.' },
+            { id: 'trainer', label: (state.name || 'TRAINER').toUpperCase(), help: 'Check your trainer card and\nother game data.' },
+            { id: 'save', label: 'SAVE', help: 'Save your game with a complete record\nof your progress to take a break.' },
+            { id: 'option', label: 'OPTION', help: 'Adjust various game settings such as\ntext speed, game rules, etc.' },
+            { id: 'exit', label: 'EXIT', help: 'Close this MENU window.' }
+        ]
+    })
+    const selectedId = computed(() => entries()[cursor()]?.id)
+    const help = computed(() => entries()[cursor()]?.help ?? '')
+
+    function panelFor(id) {
+        const state = info()
+        const starter = state.starter
+        if (id === 'pokemon') {
+            return starter
+                ? { title: 'POKéMON', lines: [starter.name, starter.type, starter.description] }
+                : { title: 'POKéMON', lines: ['You have no POKéMON yet.', 'Visit Professor Oak in his lab.'] }
+        }
+        if (id === 'codex') {
+            return { title: 'ACDC CODEX', lines: starter ? [starter.name, 'Starter Pokémon'] : ['No entries yet.'] }
+        }
+        if (id === 'bag') return { title: 'BAG', lines: ['Your bag is empty.'] }
+        if (id === 'trainer') {
+            return {
+                title: 'TRAINER CARD',
+                lines: [`NAME: ${state.name || '-'}`, `ROLE: ${state.role || '-'}`, `TEAM: ${state.team || '-'}`]
+            }
+        }
+        if (id === 'save') return { title: 'SAVE', lines: ['Progress is saved automatically.'] }
+        if (id === 'option') return { title: 'OPTION', lines: ['Move: arrows / D-pad', 'Confirm: Space or A', 'Back: Esc, X or B'] }
+        return null
+    }
+
+    function close() {
+        onInteraction('close')
+    }
+
+    function choose(id) {
+        if (view()) return
+        const index = entries().findIndex(entry => entry.id === id)
+        if (index < 0) return
+        cursor.set(index)
+        if (id === 'exit') return close()
+        view.set(panelFor(id))
+    }
+
+    function move(delta) {
+        if (view()) return
+        const count = entries().length
+        cursor.set((cursor() + delta + count) % count)
+    }
+
+    function confirm() {
+        if (view()) view.set(null)
+        else choose(selectedId())
+    }
+
+    function back() {
+        if (view()) view.set(null)
+        else close()
+    }
+
+    // On-screen buttons re-fire keyDown while held; act once per press.
+    let lastAction = 0
+    const once = (run) => ({
+        keyDown: () => {
+            const now = performance.now()
+            if (now - lastAction < 500) return
+            lastAction = now
+            run()
+        }
+    })
+
+    const controls = signal({
+        up: { repeat: true, bind: keyboardControls.up, throttle: 150, keyDown: () => move(-1) },
+        down: { repeat: true, bind: keyboardControls.down, throttle: 150, keyDown: () => move(1) },
+        action: { bind: getKeyboardControlBind(keyboardControls.action), ...once(confirm) },
+        escape: { bind: keyboardControls.escape, ...once(back) },
+        back: { bind: 'x', ...once(back) },
+        gamepad: menuGamepadControls
+    })
+
+    // On-screen A/B/joystick send input to the active controls, so point them at this menu while it is open.
+    mount((element) => {
+        const previous = engine.activeKeyboardControls()
+        const own = element.directives.controls
+        engine.setKeyboardControls(own)
+        // Delay the handoff so a still-held B does not reopen the menu.
+        return () => {
+            setTimeout(() => {
+                if (previous && engine.activeKeyboardControls() === own) engine.setKeyboardControls(previous)
+            }, 600)
+        }
+    })
+</script>

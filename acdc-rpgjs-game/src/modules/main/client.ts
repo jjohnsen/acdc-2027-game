@@ -4,10 +4,12 @@ import type { RpgClient } from '@rpgjs/client'
 import { signal } from 'canvasengine'
 import OrganizerHud from './components/organizer-hud.ce'
 import ProgressOverlay from './components/progress-overlay.ce'
+import StartMenu from './components/start-menu.ce'
 import MapScene from './components/map-scene.ce'
 import PlayerLabel from './components/player-label.ce'
 import './components/organizer-hud.css'
 import './components/progress-overlay.css'
+import './components/start-menu.css'
 import './components/field-dialog.css'
 
 if (typeof window !== 'undefined') {
@@ -47,5 +49,8 @@ export default defineModule<RpgClient>({
     }, {
         id: 'progress-overlay',
         component: ProgressOverlay
+    }, {
+        id: 'start-menu',
+        component: StartMenu
     }]
 })
