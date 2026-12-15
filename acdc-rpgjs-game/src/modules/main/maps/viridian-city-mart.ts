@@ -26,6 +26,8 @@ const offers = [
 
 type CloudTrial = typeof offers[number]['name']
 const speaker = 'Poké Mart Clerk'
+// Intentionally not persisted: the trial only matters inside the mart. It is
+// lost on reconnect or map transfer, and that is fine.
 const activeTrials = new WeakMap<RpgPlayer, CloudTrial>()
 
 async function welcome(player: RpgPlayer) {
