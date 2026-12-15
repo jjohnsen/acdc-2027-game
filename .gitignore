@@ -8,7 +8,6 @@ dist/
 !.dev.vars.example
 *.gba
 /.codex/config.toml
-/.mcp.json
 /.vscode/settings.json
 /acdc-map-studio/reference/
 /acdc-map-studio/references/
