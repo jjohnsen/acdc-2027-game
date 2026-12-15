@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { player as hooks, startPosition } from '../../src/modules/main/player.ts'
-import { progressStore } from '../../src/modules/main/player-progress.ts'
+import { loadProgress } from '../../src/modules/main/player-progress.ts'
 import { playerSprites } from '../../src/modules/main/sprites.ts'
 import { loadMap } from '../helpers/maps.mjs'
 import { createWorld } from '../helpers/player.mjs'
@@ -28,7 +28,7 @@ test('login takes the starter from storage, not from the restored player', async
     player.starter.set('Squirtle')
     await hooks.onAuthSuccess(player)
     assert.equal(player.starter(), '')
-    assert.equal((await progressStore(player).read()).starter, '')
+    assert.equal((await loadProgress(player)).starter, '')
 })
 
 test('the login position matches the start point in Pallet Town', async () => {

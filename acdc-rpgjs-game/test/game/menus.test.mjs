@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { player as hooks } from '../../src/modules/main/player.ts'
-import { applyProgress, getQuestStage, progressStore } from '../../src/modules/main/player-progress.ts'
+import { getQuestStage, loadProgress, setProgress } from '../../src/modules/main/player-progress.ts'
 import { createWorld } from '../helpers/player.mjs'
 
 const quest = 'oaks-deployment'
@@ -14,7 +14,7 @@ test('the start menu shows the starter, and the codex after the quest', async ()
     }
     let menu = await open()
     assert.deepEqual([menu.starter, menu.codex], [null, false])
-    applyProgress(player, await progressStore(player).set({ starter: 'Squirtle', quests: { [quest]: 'completed' } }))
+    await setProgress(player, { starter: 'Squirtle', quests: { [quest]: 'completed' } })
     menu = await open()
     assert.deepEqual([menu.starter.name, menu.codex], ['Squirtle', true])
 })
@@ -27,9 +27,13 @@ test('the start menu opens when storage fails', async () => {
 })
 
 test('the progress overlay changes and resets stored progress', async () => {
-    const player = createWorld().player()
+    const world = createWorld()
+    const player = world.player()
     const toggle = () => hooks.onInput(player, { action: 'progress-overlay' })
-    const stored = () => progressStore(player).read()
+    const stored = async () => {
+        const { starter, quests } = await loadProgress(world.player())
+        return { starter, quests }
+    }
     await toggle()
     const overlay = player.guis.get('progress-overlay')
     assert.equal(overlay.data.quests[0].stage, 'not-started')

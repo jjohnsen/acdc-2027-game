@@ -13,8 +13,7 @@ function progressObject() {
     let queue = Promise.resolve()
     const storage = {
         get: async () => structuredClone(value),
-        put: async (_key, next) => { value = structuredClone(next) },
-        transaction: run => run(storage)
+        put: async (_key, next) => { value = structuredClone(next) }
     }
     const object = new PlayerProgressObject({ storage })
     return {

@@ -1,2 +1,2 @@
-export { oaksDeployment, isCodexUnlocked, type OaksDeploymentStage } from './definition'
+export { oaksDeployment } from './definition'
 export { onMartClerkAction, onOakAction } from './events'

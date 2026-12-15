@@ -1,6 +1,7 @@
 import type { RpgPlayer, RpgServerEngine } from '@rpgjs/server'
 import type { StarterName } from './starters'
 import {
+    defaultQuestProgress,
     quests,
     questVariableKey,
     type QuestId,
@@ -13,18 +14,14 @@ export interface PlayerProgress {
     quests: QuestProgress
 }
 
-export interface PlayerProgressStore {
-    read(): Promise<PlayerProgress>
-    selectStarter(starter: StarterName): Promise<PlayerProgress>
-    advance<TId extends QuestId>(
-        questId: TId,
-        expected: QuestStage<TId>,
-        next: QuestStage<TId>
-    ): Promise<PlayerProgress & { changed: boolean }>
-    set(patch: { starter?: StarterName | '', quests?: Partial<QuestProgress> }): Promise<PlayerProgress>
-    reset(): Promise<PlayerProgress>
-}
+export type ProgressChange =
+    | { action: 'set', starter?: StarterName | '', quests?: Partial<QuestProgress> }
+    // Only if the player has no starter yet.
+    | { action: 'select-starter', starter: StarterName }
+    // Only if the quest is still at `from`, so a second login cannot repeat a reward.
+    | { action: 'advance-quest', questId: QuestId, from: QuestStage, to: QuestStage }
 
+// Players know their map, but not the Cloudflare bindings of its room.
 const stores = new WeakMap<object, DurableObjectNamespace>()
 
 export function registerProgressServer(server: RpgServerEngine) {
@@ -33,38 +30,36 @@ export function registerProgressServer(server: RpgServerEngine) {
     if (room && namespace) stores.set(room, namespace)
 }
 
-export function progressStore(player: RpgPlayer): PlayerProgressStore | undefined {
-    const namespace = stores.get(player.room as object)
-    if (!namespace) return undefined
-    const stub = namespace.get(namespace.idFromName(player.id))
-    async function request(body?: object) {
-        const response = await stub.fetch('https://player-progress.internal/', body
-            ? { method: 'POST', body: JSON.stringify(body) }
-            : undefined)
-        if (!response.ok) throw new Error('Player progress storage unavailable')
-        return response.json() as Promise<PlayerProgress & { changed: boolean }>
-    }
-    return {
-        read: () => request(),
-        selectStarter: starter => request({ action: 'starter', starter }),
-        advance: (questId, expected, next) => request({ action: 'advance', questId, expected, next }),
-        set: patch => request({ action: 'set', ...patch }),
-        reset: () => request({ action: 'reset' })
-    }
-}
-
-export function getQuestStage<TId extends QuestId>(player: RpgPlayer, questId: TId): QuestStage<TId> {
-    const value = player.getVariable?.<string>(questVariableKey(questId))
-    const stages = quests[questId].stages as readonly string[]
-    return (value && stages.includes(value) ? value : stages[0]) as QuestStage<TId>
-}
-
-export function applyProgress(player: RpgPlayer, progress: PlayerProgress) {
+// Read or change the stored progress, then copy the result to the player.
+async function request(player: RpgPlayer, change?: ProgressChange) {
+    const store = stores.get(player.room as object)
+    if (!store) throw new Error('PLAYER_PROGRESS is unavailable')
+    const response = await store.get(store.idFromName(player.id)).fetch('https://player-progress.internal/',
+        change && { method: 'POST', body: JSON.stringify(change) })
+    if (!response.ok) throw new Error('Player progress storage unavailable')
+    const progress = await response.json() as PlayerProgress & { changed: boolean }
     player.starter.set(progress.starter)
     for (const questId of Object.keys(quests) as QuestId[]) {
-        const stage = progress.quests[questId] ?? quests[questId].stages[0]
-        if (player.getVariable(questVariableKey(questId)) !== stage) {
-            player.setVariable(questVariableKey(questId), stage)
-        }
+        player.setVariable(questVariableKey(questId), progress.quests[questId])
     }
+    return progress
+}
+
+export const loadProgress = (player: RpgPlayer) => request(player)
+
+export const setProgress = (player: RpgPlayer, progress: { starter?: StarterName | '', quests?: Partial<QuestProgress> }) =>
+    request(player, { action: 'set', ...progress })
+
+export const resetProgress = (player: RpgPlayer) =>
+    setProgress(player, { starter: '', quests: defaultQuestProgress() })
+
+export const selectStarter = (player: RpgPlayer, starter: StarterName) =>
+    request(player, { action: 'select-starter', starter })
+
+export const advanceQuest = <TId extends QuestId>(
+    player: RpgPlayer, questId: TId, from: QuestStage<TId>, to: QuestStage<TId>
+) => request(player, { action: 'advance-quest', questId, from, to })
+
+export function getQuestStage<TId extends QuestId>(player: RpgPlayer, questId: TId): QuestStage<TId> {
+    return player.getVariable(questVariableKey(questId)) ?? quests[questId].stages[0]
 }

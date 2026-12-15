@@ -1,7 +1,7 @@
 import type { RpgPlayer } from '@rpgjs/server'
 import { getAccount } from './accounts'
 import { starters } from './starters'
-import { isCodexUnlocked, oaksDeployment } from './quests/oaks-deployment'
+import { oaksDeployment } from './quests/oaks-deployment'
 import { getQuestStage } from './player-progress'
 
 export const START_MENU_ID = 'start-menu'
@@ -18,6 +18,6 @@ export function openStartMenu(player: RpgPlayer) {
         role: player.role(),
         team: player.teamName(),
         starter: starter ? { name: starter.name, type: starter.type, description: starter.description } : null,
-        codex: isCodexUnlocked(getQuestStage(player, oaksDeployment.id))
+        codex: getQuestStage(player, oaksDeployment.id) === 'completed'
     }, { blockPlayerInput: true })
 }

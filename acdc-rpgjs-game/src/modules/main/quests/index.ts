@@ -20,13 +20,3 @@ export function defaultQuestProgress(): QuestProgress {
 export function questVariableKey(questId: QuestId) {
     return `quest:${questId}` as const
 }
-
-export function isQuestId(value: unknown): value is QuestId {
-    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(quests, value)
-}
-
-export function isValidQuestTransition(questId: QuestId, expected: unknown, next: unknown): boolean {
-    const stages = quests[questId].stages as readonly string[]
-    const index = typeof expected === 'string' ? stages.indexOf(expected) : -1
-    return index >= 0 && index + 1 < stages.length && stages[index + 1] === next
-}

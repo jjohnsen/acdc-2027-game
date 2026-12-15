@@ -1,8 +1,8 @@
 import { Direction } from '@rpgjs/common'
 import type { RpgPlayer, RpgServer } from '@rpgjs/server'
 import { maps } from '../modules/main/maps/index'
-import { applyProgress, getQuestStage, progressStore } from '../modules/main/player-progress'
-import { isQuestId, quests, type QuestId, type QuestProgress } from '../modules/main/quests'
+import { getQuestStage, resetProgress, setProgress } from '../modules/main/player-progress'
+import { quests, type QuestId, type QuestProgress } from '../modules/main/quests'
 import { starters, type StarterName } from '../modules/main/starters'
 import { DEV_ACTION, DEV_RESULT, type DevRequest } from './protocol'
 
@@ -67,22 +67,20 @@ async function near(player: RpgPlayer, name: string) {
 }
 
 async function progress(player: RpgPlayer, request: { starter?: string, quests?: Record<string, string>, reset?: boolean }) {
-    const store = progressStore(player)
-    if (!store) throw new Error('PLAYER_PROGRESS is unavailable')
     if (request.starter && !starters.some(entry => entry.name === request.starter)) {
         throw new Error(`Unknown starter. Known: ${starters.map(entry => entry.name).join(', ')}`)
     }
     for (const [id, stage] of Object.entries(request.quests ?? {})) {
-        if (!isQuestId(id)) throw new Error(`Unknown quest "${id}". Known: ${Object.keys(quests).join(', ')}`)
-        const stages = quests[id].stages as readonly string[]
+        const stages: readonly string[] | undefined = quests[id as QuestId]?.stages
+        if (!stages) throw new Error(`Unknown quest "${id}". Known: ${Object.keys(quests).join(', ')}`)
         if (!stages.includes(stage)) throw new Error(`Unknown stage "${stage}". Known: ${stages.join(', ')}`)
     }
-    if (request.reset) applyProgress(player, await store.reset())
+    if (request.reset) await resetProgress(player)
     if (request.starter !== undefined || request.quests) {
-        applyProgress(player, await store.set({
+        await setProgress(player, {
             starter: request.starter as StarterName | undefined,
             quests: request.quests as Partial<QuestProgress> | undefined
-        }))
+        })
     }
 }
 

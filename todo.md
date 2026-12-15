@@ -22,7 +22,7 @@ Any player can change their quest progress with `N` and see collisions with `M`.
 - [ ] Test that other roles can't open the overlay or change progress.
 - [ ] Ignore both keys for other roles in `map-scene.ce`.
 - [ ] Decide whether organizers may edit progress in production. If not, reject `set`
-      and `reset` in `entries/player-progress.ts` unless a local-only variable is set.
+      in `entries/player-progress.ts` unless a local-only variable is set.
 
 ## Session behavior to test
 

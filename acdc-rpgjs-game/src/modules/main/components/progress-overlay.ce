@@ -3,7 +3,7 @@
         <header class="progress-overlay-header">
             <div>
                 <h2>PLAYER_PROGRESS</h2>
-                <small>{playerId()} · {storageLabel()}</small>
+                <small>{playerId()}</small>
             </div>
             <div class="progress-overlay-header-actions">
                 <button class="rpg-ui-btn progress-overlay-btn" type="button" click={() => onInteraction('refresh')}>Refresh</button>
@@ -81,8 +81,7 @@
 
     const { data, onInteraction } = defineProps()
     const playerId = computed(() => data()?.playerId || '')
-    const storageLabel = computed(() => data()?.storage === 'durable-object' ? 'Durable Object' : 'Local only')
-    const starter = computed(() => data()?.starter ?? '')
+    const starter = computed(() => data()?.progress.starter ?? '')
     const starterList = computed(() => data()?.starters ?? [])
     const questList = computed(() => data()?.quests ?? [])
     const message = computed(() => data()?.message || '')

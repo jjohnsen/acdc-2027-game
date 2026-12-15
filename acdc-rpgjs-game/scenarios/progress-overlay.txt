@@ -1,0 +1,5 @@
+# The progress overlay opens, shows stored progress and closes again.
+reset
+starter Charmander
+press n until Charmander
+press n until no open GUI

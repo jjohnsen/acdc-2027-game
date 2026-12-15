@@ -11,7 +11,7 @@ import { getTeam } from './teams'
 import { configureSessionManagement } from './sessions'
 import { playerSprites } from './sprites'
 import { oakGreeting, type StarterName } from './starters'
-import { applyProgress, progressStore } from './player-progress'
+import { loadProgress } from './player-progress'
 import { toggleProgressOverlay } from './progress-overlay'
 import { openStartMenu } from './start-menu'
 
@@ -82,14 +82,11 @@ export const player: RpgPlayerHooks = {
 
         const team = getTeam(account.teamId)
 
-        const store = progressStore(player)
-        if (store) {
-            try {
-                // Storage decides. RPGJS can restore an older starter with the player.
-                applyProgress(player, await store.read())
-            } catch (error) {
-                console.error(`[PLAYER PROGRESS] Failed to hydrate progress for ${player.id}:`, error)
-            }
+        try {
+            // Storage decides. RPGJS can restore an older starter with the player.
+            await loadProgress(player)
+        } catch (error) {
+            console.error(`[PLAYER PROGRESS] Failed to load progress for ${player.id}:`, error)
         }
 
         player.name = account.name
@@ -158,21 +155,8 @@ export const player: RpgPlayerHooks = {
             })
             return
         }
-        if (action === 'escape') {
-            const store = progressStore(player)
-            if (store) {
-                try {
-                    applyProgress(player, await store.read())
-                } catch (error) {
-                    console.error(`[PLAYER PROGRESS] Failed to refresh progress for ${player.id}:`, error)
-                }
-            }
-            openStartMenu(player)
-        }
-        if (action === 'progress-overlay') {
-            await toggleProgressOverlay(player)
-            return
-        }
+        if (action === 'escape') openStartMenu(player)
+        if (action === 'progress-overlay') await toggleProgressOverlay(player)
         if (action === 'cycle-sprite') {
             const currentIndex = playerSprites.indexOf(String(player.graphics()[0]))
             player.setGraphic(playerSprites[(currentIndex + 1) % playerSprites.length])
