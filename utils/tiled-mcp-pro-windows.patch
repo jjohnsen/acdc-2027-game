@@ -1,0 +1,114 @@
+diff --git a/src/storage/checkpoints.ts b/src/storage/checkpoints.ts
+index 0a4b91d..fff4712 100644
+--- a/src/storage/checkpoints.ts
++++ b/src/storage/checkpoints.ts
+@@ -1,3 +1,4 @@
++import { syncDirectory } from "./syncDirectory.js";
+ import { createHash, randomUUID } from "node:crypto";
+ import {
+   constants,
+@@ -3922,15 +3923,6 @@ async function removeRetentionSequenceTemporary(
+   await syncDirectory(dirname(path));
+ }
+ 
+-async function syncDirectory(path: string): Promise<void> {
+-  const handle = await open(path, "r");
+-  try {
+-    await handle.sync();
+-  } finally {
+-    await handle.close();
+-  }
+-}
+-
+ function parseManifest(raw: string, expectedId: string): CheckpointManifest {
+   let value: unknown;
+   try {
+diff --git a/src/storage/documentStore.ts b/src/storage/documentStore.ts
+index 113ffcf..c87b7a6 100644
+--- a/src/storage/documentStore.ts
++++ b/src/storage/documentStore.ts
+@@ -1,3 +1,4 @@
++import { syncDirectory } from "./syncDirectory.js";
+ import { randomUUID } from "node:crypto";
+ import { constants } from "node:fs";
+ import {
+@@ -2107,7 +2108,7 @@ export class DocumentStore {
+         await unlink(absolutePath);
+         const warnings: string[] = [];
+         try {
+-          await syncDirectoryBestEffort(
++          await syncDirectory(
+             dirname(absolutePath),
+           );
+         } catch {
+@@ -2412,7 +2413,7 @@ export class DocumentStore {
+             );
+           await unlink(absolutePath);
+           try {
+-            await syncDirectoryBestEffort(
++            await syncDirectory(
+               dirname(absolutePath),
+             );
+           } catch {
+@@ -2847,12 +2848,7 @@ export class DocumentStore {
+         progress.destinationInstalled = true;
+         await unlink(temporaryPath);
+       }
+-      const directoryHandle = await open(directory, "r");
+-      try {
+-        await directoryHandle.sync();
+-      } finally {
+-        await directoryHandle.close();
+-      }
++      await syncDirectory(directory);
+     } catch (error) {
+       await temporaryHandle
+         ?.close()
+@@ -4276,7 +4272,7 @@ async function writeFileDurably(
+     await handle.close();
+   }
+   await rename(temporaryPath, path);
+-  await syncDirectoryBestEffort(
++  await syncDirectory(
+     dirname(path),
+   ).catch(() => {});
+ }
+@@ -4299,17 +4295,6 @@ async function readInternalFileRevision(
+   }
+ }
+ 
+-async function syncDirectoryBestEffort(
+-  path: string,
+-): Promise<void> {
+-  const handle = await open(path, "r");
+-  try {
+-    await handle.sync();
+-  } finally {
+-    await handle.close();
+-  }
+-}
+-
+ function hasCode(error: unknown, code: string): boolean {
+   return (
+     typeof error === "object" &&
+diff --git a/src/storage/syncDirectory.ts b/src/storage/syncDirectory.ts
+new file mode 100644
+index 0000000..954940c
+--- /dev/null
++++ b/src/storage/syncDirectory.ts
+@@ -0,0 +1,15 @@
++import { open } from "node:fs/promises";
++
++export async function syncDirectory(path: string): Promise<void> {
++  const handle = await open(path, "r");
++  try {
++    await handle.sync();
++  } catch (error) {
++    // Windows rejects fsync on read-only directory handles. File syncs remain mandatory.
++    if (process.platform !== "win32" || (error as NodeJS.ErrnoException)?.code !== "EPERM") {
++      throw error;
++    }
++  } finally {
++    await handle.close();
++  }
++}

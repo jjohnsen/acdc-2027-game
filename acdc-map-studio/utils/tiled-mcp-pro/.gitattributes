@@ -1,3 +1,0 @@
-contracts/*.json text eol=lf
-docs/generated/*.md text eol=lf
-examples/*.json text eol=lf

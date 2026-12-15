@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run the Tiled 1.12.2 in utils/tiled/ without a display. See README.md.
+set -eu
+
+tiled_dir=$(CDPATH= cd -- "$(dirname -- "$0")/../utils/tiled" && pwd)
+export PATH="$tiled_dir/runtime/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$tiled_dir/runtime/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_QPA_PLATFORM=xcb
+exec "$tiled_dir/runtime/usr/bin/xvfb-run" -a "$tiled_dir/squashfs-root/AppRun" "$@"

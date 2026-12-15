@@ -4,13 +4,13 @@
 			"type": "stdio",
 			"command": "node",
 			"args": [
-				"./acdc-map-studio/utils/tiled-mcp-pro/dist/index.js",
+				"./utils/tiled-mcp-pro/dist/index.js",
 				"--project-dir",
 				"./acdc-map-studio"
 			],
 			"env": {
-				"TILED_CLI_PATH": "./acdc-map-studio/utils/tiled/tiled",
-				"TILED_RASTERIZER_PATH": "./acdc-map-studio/utils/tiled/tmxrasterizer"
+				"TILED_CLI_PATH": "./scripts/tiled",
+				"TILED_RASTERIZER_PATH": "./scripts/tmxrasterizer"
 			}
 		}
 	}

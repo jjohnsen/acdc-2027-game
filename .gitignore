@@ -11,6 +11,7 @@ dist/
 /.vscode/settings.json
 /acdc-map-studio/reference/
 /acdc-map-studio/references/
-/acdc-map-studio/utils/tiled/
+/utils/tiled/
+/utils/tiled-mcp-pro/
 /acdc-map-studio/.watch.pid
 /test-screenshots/*

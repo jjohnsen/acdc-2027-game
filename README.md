@@ -20,13 +20,7 @@ Optional:
   `sudo apt-get install -y libasound2t64 libgbm1`.
 - **Map editing:** install [Tiled 1.12.2](https://github.com/mapeditor/tiled/releases/tag/v1.12.2).
   Ubuntu's `apt` version is too old. Set `TILED_EXE` if it isn't found.
-- **Map editing by agents:** run `pnpm install --frozen-lockfile` and `pnpm build` in
-  `acdc-map-studio/utils/tiled-mcp-pro`. Claude Code reads `.mcp.json` when you open
-  the repo root. For Codex, copy [the template](.codex/config.example.toml) to
-  `.codex/config.toml` and set the paths.
-- **Tiled rendering and export for agents (optional):** put `tiled` and `tmxrasterizer`
-  from Tiled 1.12.2 in `acdc-map-studio/utils/tiled/`. Without a display, they need
-  wrapper scripts that use `xvfb-run`. All other map tools work without them.
+- **Map editing by agents, or Tiled without a display:** see [utils](utils/README.md).
 
 ## Run
 

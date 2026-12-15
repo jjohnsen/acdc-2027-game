@@ -1,7 +1,7 @@
 [mcp_servers.tiled]
 command = "node"
 args = [
-  "/absolute/path/to/acdc-2027-game/acdc-map-studio/utils/tiled-mcp-pro/dist/index.js",
+  "/absolute/path/to/acdc-2027-game/utils/tiled-mcp-pro/dist/index.js",
   "--project-dir",
   "/absolute/path/to/acdc-2027-game/acdc-map-studio"
 ]

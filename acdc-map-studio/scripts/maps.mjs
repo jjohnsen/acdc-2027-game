@@ -13,12 +13,12 @@ const gameRequire = createRequire(join(game, 'package.json'))
 const { TiledParser } = await import(pathToFileURL(gameRequire.resolve('@canvasengine/tiled')))
 const tiled = process.env.TILED_EXE || defaultTiled()
 
-// Prefer Tiled on PATH, then the bundled Linux wrapper in utils/tiled/.
+// Prefer Tiled on PATH, then the local copy in utils/tiled/.
 function defaultTiled() {
   if (process.platform === 'win32') return 'C:/Program Files/Tiled/tiled.exe'
   const onPath = (process.env.PATH ?? '').split(delimiter).some(dir => dir && existsSync(join(dir, 'tiled')))
-  const bundled = join(studio, 'utils/tiled/tiled')
-  return !onPath && process.platform === 'linux' && existsSync(bundled) ? bundled : 'tiled'
+  const local = existsSync(join(studio, '../utils/tiled/squashfs-root'))
+  return !onPath && process.platform === 'linux' && local ? join(studio, '../scripts/tiled') : 'tiled'
 }
 
 function check(condition, message) {

@@ -100,9 +100,7 @@ async function main() {
   await ensure('dev', vitePort, viteState)
   if (stopping) return
   if (mode === 'maps' && !watcherPid()) {
-    const tiled = join(studio, 'utils/tiled/tiled')
-    start(studio, 'watch', process.platform === 'linux' && !process.env.TILED_EXE && existsSync(tiled)
-      ? { TILED_EXE: tiled } : {})
+    start(studio, 'watch')
   }
   console.log('[preview] http://localhost:' + vitePort,
     children.size ? '— Ctrl+C stops only services started here.' : '— Reusing running services.')
